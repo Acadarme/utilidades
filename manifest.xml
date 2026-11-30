@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>055a210f-8250-46cf-bf66-73dd8ad7bd76</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>Acadarme</ProviderName>
+  <DefaultLocale>es-ES</DefaultLocale>
+  <DisplayName DefaultValue="Utilidades"/>
+  <Description DefaultValue="Formularios de registro para el libro de balance."/>
+  <IconUrl DefaultValue="https://acadarme.github.io/utilidades/assets/app-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://acadarme.github.io/utilidades/assets/app-64.png"/>
+  <SupportUrl DefaultValue="https://acadarme.github.io/utilidades/"/>
+  <AppDomains>
+    <AppDomain>https://acadarme.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Workbook"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="ExcelApi" MinVersion="1.4"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://acadarme.github.io/utilidades/taskpane.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Workbook">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="Url.Inicio"/>
+          </GetStarted>
+          <FunctionFile resid="Url.Commands"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="TabRegistro">
+              <Group id="GrpRegistro">
+                <Label resid="Grp.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Img.App.16"/>
+                  <bt:Image size="32" resid="Img.App.32"/>
+                  <bt:Image size="80" resid="Img.App.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="BtnPago">
+                  <Label resid="BtnPago.Label"/>
+                  <Supertip><Title resid="BtnPago.Label"/><Description resid="BtnPago.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Pago.16"/>
+                    <bt:Image size="32" resid="Img.Pago.32"/>
+                    <bt:Image size="80" resid="Img.Pago.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Pago"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="BtnDistribuir">
+                  <Label resid="BtnDist.Label"/>
+                  <Supertip><Title resid="BtnDist.Label"/><Description resid="BtnDist.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Dist.16"/>
+                    <bt:Image size="32" resid="Img.Dist.32"/>
+                    <bt:Image size="80" resid="Img.Dist.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Dist"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="BtnSocio">
+                  <Label resid="BtnSocio.Label"/>
+                  <Supertip><Title resid="BtnSocio.Label"/><Description resid="BtnSocio.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Socio.16"/>
+                    <bt:Image size="32" resid="Img.Socio.32"/>
+                    <bt:Image size="80" resid="Img.Socio.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Socio"/>
+                  </Action>
+                </Control>
+              </Group>
+              <Label resid="Tab.Label"/>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Img.App.16" DefaultValue="https://acadarme.github.io/utilidades/assets/app-16.png"/>
+        <bt:Image id="Img.App.32" DefaultValue="https://acadarme.github.io/utilidades/assets/app-32.png"/>
+        <bt:Image id="Img.App.80" DefaultValue="https://acadarme.github.io/utilidades/assets/app-80.png"/>
+        <bt:Image id="Img.Pago.16" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-16.png"/>
+        <bt:Image id="Img.Pago.32" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-32.png"/>
+        <bt:Image id="Img.Pago.80" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-80.png"/>
+        <bt:Image id="Img.Dist.16" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-16.png"/>
+        <bt:Image id="Img.Dist.32" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-32.png"/>
+        <bt:Image id="Img.Dist.80" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-80.png"/>
+        <bt:Image id="Img.Socio.16" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-16.png"/>
+        <bt:Image id="Img.Socio.32" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-32.png"/>
+        <bt:Image id="Img.Socio.80" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Url.Inicio" DefaultValue="https://acadarme.github.io/utilidades/"/>
+        <bt:Url id="Url.Commands" DefaultValue="https://acadarme.github.io/utilidades/commands.html"/>
+        <bt:Url id="Url.Pago" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=pago"/>
+        <bt:Url id="Url.Dist" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=distribuir"/>
+        <bt:Url id="Url.Socio" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=socio"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="Utilidades instaladas"/>
+        <bt:String id="Tab.Label" DefaultValue="Registro"/>
+        <bt:String id="Grp.Label" DefaultValue="Operaciones"/>
+        <bt:String id="BtnPago.Label" DefaultValue="Registrar pago"/>
+        <bt:String id="BtnDist.Label" DefaultValue="Distribuir pago"/>
+        <bt:String id="BtnSocio.Label" DefaultValue="Consultar socio"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Abre la pestaña Registro para usar los formularios."/>
+        <bt:String id="BtnPago.Tip" DefaultValue="Registra el pago de una cuota: calcula intereses, mora y saldo, y guarda las filas en PAGOS_PRESTAMOS."/>
+        <bt:String id="BtnDist.Tip" DefaultValue="Reparte un pago entre los socios: intereses y capital, directo en sus tablas."/>
+        <bt:String id="BtnSocio.Tip" DefaultValue="Muestra los saldos de un socio y su participación en cada préstamo."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

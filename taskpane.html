@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utilidades</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="pestanas">
+    <button data-v="pago">Registrar pago</button>
+    <button data-v="distribuir">Distribuir</button>
+    <button data-v="socio">Socio</button>
+  </nav>
+  <div id="error" class="msg error" hidden></div>
+  <div id="ocupado" class="ocupado" hidden><div class="rueda"></div><span id="ocupadoTxt">Trabajando…</span></div>
+
+  <!-- 1. Registrar pago -->
+  <section id="v-pago" class="vista">
+    <label>Préstamo</label>
+    <div id="bPrestamo" class="buscador"></div>
+    <div class="fila2">
+      <div><label for="fecha">Fecha del pago</label><input id="fecha" type="date"><small>Vacía = pagó el día de vencimiento</small></div>
+      <div><label for="monto">Monto pagado</label><input id="monto" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <label for="detalle">Detalle <small>(opcional)</small></label>
+    <input id="detalle" type="text" placeholder="Se arma solo si lo dejas vacío">
+    <div id="msgPago" class="msg" hidden></div>
+
+    <div id="prevPago" class="tarjeta" hidden>
+      <h3 id="pCliente"></h3>
+      <table class="datos">
+        <tr><td>Estado</td><td id="pEstado"></td></tr>
+        <tr><td>Saldo antes del pago</td><td id="pSaldo"></td></tr>
+        <tr><td>Tasa por cuota</td><td id="pTasa"></td></tr>
+        <tr><td>Día de pago pactado</td><td id="pDia"></td></tr>
+        <tr><td>Cuota número</td><td id="pCuota"></td></tr>
+        <tr><td>Vencimiento</td><td id="pVence"></td></tr>
+        <tr><td>Fecha que se registra</td><td id="pFechaReg"></td></tr>
+        <tr><td>Días de mora</td><td id="pMoraDias"></td></tr>
+      </table>
+      <p id="pAviso" class="nota"></p>
+      <table class="datos">
+        <tr><td>Interés de la cuota</td><td id="pInteres"></td></tr>
+        <tr><td>Interés por mora (ASAI)</td><td id="pMora"></td></tr>
+        <tr><td>Intereses pendientes de antes</td><td id="pPend"></td></tr>
+        <tr class="fuerte"><td>Va a intereses</td><td id="pAInt"></td></tr>
+        <tr class="fuerte"><td>Va a capital</td><td id="pACap"></td></tr>
+        <tr class="fuerte"><td>Saldo después del pago</td><td id="pSaldoDesp"></td></tr>
+      </table>
+      <p class="nota">Detalle: <span id="pDetalle"></span><br>Último pago: <span id="pUltimo"></span> · Sin distribuir: <span id="pSinDist"></span></p>
+    </div>
+    <div class="botones">
+      <button id="guardarPago" class="primario">Guardar pago</button>
+      <button id="nuevoPago">Limpiar</button>
+    </div>
+    <div id="resPago" class="tarjeta ok" hidden></div>
+    <button id="irDistribuir" class="primario" hidden>Distribuir este pago ahora</button>
+  </section>
+
+  <!-- 2. Distribuir -->
+  <section id="v-distribuir" class="vista" hidden>
+    <label>Pago a distribuir</label>
+    <div id="bPago" class="buscador"></div>
+    <small id="nPend"></small>
+    <div id="msgDist" class="msg" hidden></div>
+    <div id="prevDist" class="tarjeta" hidden>
+      <table class="datos">
+        <tr><td>Préstamo</td><td><span id="dPrestamo"></span> · <span id="dCliente"></span></td></tr>
+        <tr><td>Fecha del pago</td><td id="dFecha"></td></tr>
+        <tr><td>Interés para los socios</td><td id="dInteres"></td></tr>
+        <tr><td>Capital a devolver (ahorros)</td><td id="dCapital"></td></tr>
+        <tr><td>Conciliación</td><td id="dConc"></td></tr>
+      </table>
+      <p id="dNota" class="nota"></p>
+      <details open><summary>Intereses por socio</summary><table id="dTabla" class="lista"></table></details>
+      <details><summary>Capital por socio</summary><table id="dTablaCap" class="lista"></table></details>
+    </div>
+    <div class="botones"><button id="distribuir" class="primario">Distribuir</button></div>
+  </section>
+
+  <!-- 3. Socio -->
+  <section id="v-socio" class="vista" hidden>
+    <label>Socio</label>
+    <div id="bSocio" class="buscador"></div>
+    <div id="prevSocio" class="tarjeta" hidden>
+      <table id="sDatos" class="datos"></table>
+      <h4>Participación en préstamos</h4>
+      <table id="sPart" class="lista"></table>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
