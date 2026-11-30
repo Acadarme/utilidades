@@ -2,7 +2,7 @@
    Usa la hoja REGISTRO del libro como motor de cálculo: escribe las entradas en sus celdas
    amarillas, lee los resultados y escribe las filas directamente en las tablas. */
 "use strict";
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 
 const HOJA = "REGISTRO";
 const C = {
@@ -21,8 +21,21 @@ const LISTAS = { prestamos: "A2:A151", pagos: "B2:B201", socios: "C2:C51" };
 
 /* ---------- utilidades ---------- */
 const $ = (s) => document.querySelector(s);
-const fmt = (v) => (typeof v === "number" ? v.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : (v ?? ""));
-const fmtEntero = (v) => (typeof v === "number" ? v.toLocaleString("es-CO", { maximumFractionDigits: 0 }) : (v ?? ""));
+/* dinero: «$ 1.234.567» y, si hay centavos, «$ 1.234.567,89» */
+const fmtNum = (v, dec) => v.toLocaleString("es-CO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const conCentavos = (v) => Math.abs(v - Math.round(v)) >= 0.005;
+const fmt = (v) => (typeof v === "number" && isFinite(v) ? (v < 0 ? "-$ " : "$ ") + fmtNum(Math.abs(v), conCentavos(v) ? 2 : 0) : (v ?? ""));
+const fmtEntero = (v) => (typeof v === "number" && isFinite(v) ? (v < 0 ? "-$ " : "$ ") + fmtNum(Math.abs(Math.round(v)), 0) : (v ?? ""));
+/* casillas de dinero: se escriben con $ y puntos de miles mientras se teclea */
+const aNumero = (t) => { const x = String(t ?? "").replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", "."); return x === "" || x === "-" ? NaN : Number(x); };
+function textoDinero(v) { if (v === "" || v === null || v === undefined || isNaN(v)) return ""; const r = Math.round(v * 100) / 100; return "$ " + fmtNum(r, conCentavos(r) ? 2 : 0); }
+function formatearCasilla(el) {
+  const crudo = el.value.replace(/[^\d,]/g, ""); if (crudo === "") { el.value = ""; return; }
+  const [ent, ...resto] = crudo.split(","); const dec = resto.join("").slice(0, 2);
+  const n = ent.replace(/^0+(?=\d)/, "");
+  el.value = "$ " + (n === "" ? "0" : Number(n).toLocaleString("es-CO", { maximumFractionDigits: 0 })) + (crudo.includes(",") ? "," + dec : "");
+}
+document.addEventListener("input", (e) => { if (e.target.classList && e.target.classList.contains("dinero")) formatearCasilla(e.target); }, true);
 const fmtPct = (v) => (typeof v === "number" ? (v * 100).toLocaleString("es-CO", { maximumFractionDigits: 2 }) + " %" : (v ?? ""));
 const serialAFecha = (n) => { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000); return d.toISOString().slice(0, 10); };
 const fmtFecha = (n) => { if (typeof n !== "number" || !n) return n ?? ""; const [y, m, d] = serialAFecha(n).split("-"); return `${d}/${m}/${y}`; };
@@ -107,7 +120,7 @@ async function escribirEntradasPago(ctx) {
   const fecha = $("#fecha").value, monto = $("#monto").value, det = $("#detalle").value.trim();
   s.getRange(C.prestamo).values = [[bPrestamo.valor || ""]];
   s.getRange(C.fecha).values = [[fecha ? fechaASerial(fecha) : ""]];
-  s.getRange(C.monto).values = [[monto === "" ? "" : Number(monto)]];
+  s.getRange(C.monto).values = [[isNaN(aNumero(monto)) ? "" : aNumero(monto)]];
   s.getRange(C.detalle).values = [[det]];
   await ctx.sync();
   await recalcular(ctx);
@@ -142,8 +155,10 @@ async function vistaPrevia() {
       $("#pSaldoDesp").textContent = fmt(r["Saldo después del pago"]);
       $("#pDetalle").textContent = filas[0][4] || "";
       caja.hidden = false;
-      const ok = listo[0][0] === true;
-      mensaje(msg, rev[0][0], ok ? "ok" : "alerta");
+      let ok = listo[0][0] === true, texto = rev[0][0];
+      const deuda = num(v["Saldo antes del pago"]) + num(r["Total de intereses a cobrar"]), monto = aNumero($("#monto").value);
+      if (monto > deuda + 1) { ok = false; texto = `El monto supera lo que debe el cliente: máximo ${fmt(deuda)} (saldo más intereses).`; }
+      mensaje(msg, texto, ok ? "ok" : "alerta");
       bloquear(btn, !ok);
     });
   } catch (e) { mensaje(msg, "No pude calcular: " + e.message, "error"); bloquear(btn, true); }
@@ -336,7 +351,7 @@ const num = (x) => (typeof x === "number" && isFinite(x) ? x : 0);
 const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const mesDe = (iso) => { const [y, m] = iso.split("-").map(Number); return { mes: MESES[m - 1], anio: y, m }; };
 const titulo = (s) => String(s).toLowerCase().replace(/(^|\s)(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
-const leerNumero = (el) => { const v = String(el.value).trim(); return v === "" ? NaN : Number(v); };
+const leerNumero = (el) => aNumero(el.value);
 
 function vistaTabla(def, values, address) {
   const m = String(address).match(/!\$?([A-Z]+)\$?(\d+)/);
@@ -440,10 +455,18 @@ async function prepararPrestamo() {
 }
 
 function montosPrestamo() {
-  const neto = leerNumero($("#npMonto"));
-  const ret = $("#npRetener").checked ? leerNumero($("#npRet")) / 100 : 0;
-  const bruto = isNaN(neto) ? NaN : neto / (1 - ret);
-  return { neto, ret, bruto, retencion: bruto - neto };
+  const neto = leerNumero($("#npMonto")), modo = $("#npRetModo").value;
+  $("#npRetPctCaja").hidden = modo !== "pct"; $("#npRetValCaja").hidden = modo !== "valor";
+  let bruto = neto, formula = null;
+  if (!isNaN(neto) && modo === "pct") {
+    const p = leerNumero($("#npRetPct")) / 100;
+    if (p > 0 && p < 1) { const factor = Math.round((1 - p) * 10000) / 10000; bruto = neto / factor; formula = `=${neto}/${factor}`; }
+  } else if (!isNaN(neto) && modo === "valor") {
+    const v = leerNumero($("#npRetValor"));
+    if (v > 0) { bruto = neto + v; formula = `=${neto}+${v}`; }
+  }
+  const retencion = isNaN(bruto) ? NaN : bruto - neto;
+  return { neto, ret: retencion > 0.004, bruto, retencion, formula };
 }
 
 /* Reparto sugerido: los aportes extra que escribas primero; el resto, proporcional a los ahorros disponibles
@@ -452,24 +475,26 @@ function calcularPrestamo(repartir) {
   const msg = $("#msgNp"), btn = $("#guardarNp");
   if (!datosPrestamo) return;
   const { neto, ret, bruto, retencion } = montosPrestamo();
+  const disp = (s) => Math.max(0, s.disp);
   $("#npId").textContent = datosPrestamo.siguienteId;
   $("#npBruto").textContent = isNaN(bruto) ? "—" : fmt(bruto);
   $("#npRetencion").textContent = isNaN(bruto) || !ret ? "—" : fmt(retencion);
   const socios = datosPrestamo.socios.filter((s) => s.id === "S001" || socioActivo(s));
   const tb = $("#npFondeo");
   if (repartir || !tb.children.length) {
-    const extras = Object.fromEntries([...tb.querySelectorAll("input.extra")].map((i) => [i.dataset.s, Number(i.value) || 0]));
+    const extras = Object.fromEntries([...tb.querySelectorAll("input.extra")].map((i) => [i.dataset.s, aNumero(i.value) || 0]));
     const totalExtra = Object.values(extras).reduce((a, b) => a + b, 0);
     const resto = isNaN(bruto) ? 0 : Math.max(0, bruto - totalExtra);
     const otros = socios.filter((s) => s.id !== "S001");
     const sumaDisp = otros.reduce((a, s) => a + Math.max(0, s.disp), 0);
     const ahorro = {};
     otros.forEach((s) => { const d = Math.max(0, s.disp); ahorro[s.id] = sumaDisp > 0 ? (sumaDisp >= resto ? resto * d / sumaDisp : d) : 0; });
-    ahorro.S001 = Math.max(0, resto - Object.values(ahorro).reduce((a, b) => a + b, 0));
+    const asai0 = socios.find((s) => s.id === "S001");
+    ahorro.S001 = Math.min(asai0 ? disp(asai0) : 0, Math.max(0, resto - Object.values(ahorro).reduce((a, b) => a + b, 0)));
     tb.innerHTML = `<tr><th>Socio</th><th class="num">Disponible</th><th class="num">De ahorros</th><th class="num">Extra</th></tr>` +
       socios.map((s) => `<tr class="${s.id !== "S001" && s.disp <= 0.5 && !extras[s.id] ? "sinDisp" : ""}"><td title="${esc(s.nombre)}">${s.id} ${esc(nombreCorto(s.nombre))}</td><td class="num">${fmtEntero(Math.max(0, s.disp))}</td>
-        <td><input class="ahorro num" type="number" step="any" data-s="${s.id}" value="${Math.round(ahorro[s.id] * 100) / 100}"></td>
-        <td><input class="extra num" type="number" step="any" data-s="${s.id}" value="${extras[s.id] || ""}" placeholder="0"></td></tr>`).join("");
+        <td><input class="ahorro num dinero" type="text" inputmode="decimal" data-s="${s.id}" value="${textoDinero(ahorro[s.id])}" placeholder="$ 0"></td>
+        <td><input class="extra num dinero" type="text" inputmode="decimal" data-s="${s.id}" value="${textoDinero(extras[s.id] || "")}" placeholder="$ 0"></td></tr>`).join("");
     tb.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => calcularPrestamo(false)));
     const ocultos = tb.querySelectorAll("tr.sinDisp").length;
     $("#npTodos").parentElement.hidden = !ocultos;
@@ -477,18 +502,20 @@ function calcularPrestamo(repartir) {
     tb.classList.toggle("todos", $("#npTodos").checked);
   }
   // totales y validación
-  const suma = (cl) => [...tb.querySelectorAll("input." + cl)].reduce((a, i) => a + (Number(i.value) || 0), 0);
+  const suma = (cl) => [...tb.querySelectorAll("input." + cl)].reduce((a, i) => a + (aNumero(i.value) || 0), 0);
   const sAh = suma("ahorro"), sEx = suma("extra"), dif = (isNaN(bruto) ? 0 : bruto) - sAh - sEx;
   $("#npTotales").innerHTML = `Ahorros ${fmt(sAh)} + extra ${fmt(sEx)} = <b>${fmt(sAh + sEx)}</b>` + (Math.abs(dif) > 1 ? ` · <span class="rojo">faltan ${fmt(dif)}</span>` : " ✓");
-  const asai = datosPrestamo.socios.find((s) => s.id === "S001");
-  const sobre = [...tb.querySelectorAll("input.ahorro")].filter((i) => { const s = datosPrestamo.socios.find((x) => x.id === i.dataset.s); return (Number(i.value) || 0) > Math.max(0, s.disp) + 1; }).map((i) => i.dataset.s);
+  const sobre = [...tb.querySelectorAll("input.ahorro")].map((i) => ({ i, s: datosPrestamo.socios.find((x) => x.id === i.dataset.s) })).filter(({ i, s }) => (aNumero(i.value) || 0) > disp(s) + 1);
+  tb.querySelectorAll("input.ahorro").forEach((i) => i.classList.toggle("excede", sobre.some((x) => x.i === i)));
+  const totalDisp = socios.reduce((a, s) => a + disp(s), 0);
   const cliente = $("#npCliente").value.trim();
   let error = "", aviso = "";
   if (!cliente) error = "Escribe el nombre del cliente.";
   else if (isNaN(neto) || neto <= 0) error = "Escribe el monto que recibe el cliente.";
   else if (!$("#npFecha").value) error = "Elige la fecha de entrega.";
+  else if (sobre.length) error = "Nadie puede poner más ahorro del que tiene disponible: " + sobre.map(({ s }) => `${s.id} máximo ${fmt(disp(s))}`).join(", ") + ".";
+  else if (bruto > totalDisp + sEx + 1) error = `No alcanza: los ahorros disponibles suman ${fmt(totalDisp)}${sEx ? " y los aportes extra " + fmt(sEx) : ""}; faltan ${fmt(bruto - totalDisp - sEx)}. Agrega aportes extra o reduce el monto.`;
   else if (Math.abs(dif) > 1) error = "El reparto entre socios debe sumar el monto del préstamo. Usa «Repartir de nuevo» o ajusta las casillas.";
-  if (!error && sobre.length) aviso = `Atención: ${sobre.join(", ")} aporta más ahorro del que tiene disponible` + (sobre.includes("S001") ? ` (ASAI tiene ${fmt(asai.disp)}). Si hace falta dinero, agrega aportes extra.` : ".");
   mensaje(msg, error || aviso || `Listo para guardar ${datosPrestamo.siguienteId}.`, error ? "alerta" : aviso ? "alerta" : "ok");
   bloquear(btn, !!error);
 }
@@ -497,11 +524,11 @@ async function guardarPrestamo() {
   const msg = $("#msgNp");
   ocupado(true, "Guardando el préstamo…");
   try {
-    const { neto, ret, bruto, retencion } = montosPrestamo();
+    const { neto, ret, bruto, retencion, formula } = montosPrestamo();
     const cliente = $("#npCliente").value.trim(), fecha = fechaASerial($("#npFecha").value);
     const tasa = leerNumero($("#npTasa")) / 100, dia = leerNumero($("#npDia"));
     const aportes = [...$("#npFondeo").querySelectorAll("tr")].slice(1).map((tr) => ({
-      socio: tr.querySelector("input.ahorro").dataset.s, ah: Number(tr.querySelector("input.ahorro").value) || 0, ex: Number(tr.querySelector("input.extra").value) || 0,
+      socio: tr.querySelector("input.ahorro").dataset.s, ah: aNumero(tr.querySelector("input.ahorro").value) || 0, ex: aNumero(tr.querySelector("input.extra").value) || 0,
     }));
     // el redondeo de las casillas se corrige en ASAI para que la suma sea exacta
     const dif = bruto - aportes.reduce((a, x) => a + x.ah + x.ex, 0);
@@ -510,10 +537,9 @@ async function guardarPrestamo() {
     let id;
     await Excel.run(async (ctx) => {
       const [vp, vi, va] = await leerTablas(ctx, T.prestamos, T.ieg, T.partic);
-      const factor = Math.round((1 - ret) * 10000) / 10000;
       const r = await agregarFilas(ctx, vp, [{
         "Fecha de Entrega del Préstamo": fecha, "Nombre del Deudor (Cliente)": cliente,
-        "Monto Original Prestado": ret ? `=${neto}/${factor}` : neto,
+        "Monto Original Prestado": ret && formula ? formula : neto,
         "Tasa de Interés Anual (%)": tasa, "Frecuencia de Cálculo de Interés": "Anual", "Estado": "Activo",
         "Día de Pago Pactado": isNaN(dia) ? "" : dia,
       }]);
@@ -555,8 +581,8 @@ async function prepararAhorros() {
       const recientes = filas.slice(-60), cuenta = {};
       recientes.forEach((f) => { const k = num(va.v(f, "Monto Ahorro")) - num(va.v(f, "Cuota Admin. Aplicada")) + "|" + num(va.v(f, "Cuota Admin. Aplicada")); cuenta[k] = (cuenta[k] || 0) + 1; });
       const [base, admin] = (Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0] || "100000|10000").split("|").map(Number);
-      if (!$("#ahBase").value) $("#ahBase").value = base;
-      if (!$("#ahAdmin").value) $("#ahAdmin").value = admin;
+      if (!$("#ahBase").value) $("#ahBase").value = textoDinero(base);
+      if (!$("#ahAdmin").value) $("#ahAdmin").value = textoDinero(admin);
       datosAhorro = { socios: sociosDe(vs).filter(socioActivo), registros: filas.map((f) => ({ socio: String(va.v(f, "ID Socio")).trim(), desc: String(va.v(f, "Descripción") ?? "") })) };
     });
     $("#ahTabla").innerHTML = "";
@@ -668,6 +694,8 @@ function pintarMov() {
     desc.value = `${base} - ${corto(s)}`;
   }
   const lim = limiteMov(s, tipo);
+  $("#movMax").innerHTML = lim ? `Máximo: <b>${fmt(lim.max)}</b> <a href="#" id="usarMax">usar el máximo</a>` : "";
+  if (lim) $("#usarMax").addEventListener("click", (e) => { e.preventDefault(); $("#movMonto").value = textoDinero(Math.floor(lim.max * 100) / 100); pintarMov(); });
   if (isNaN(monto) || monto <= 0) { mensaje(msg, "Escribe el monto.", "info"); bloquear(btn, true); return; }
   if (lim && monto > lim.max + 0.5) {
     const extra = tipo === "Retiro de Capital de Socio" ? " El resto está dentro de préstamos: retirarlo sería una «compra de cartera», que aún no está definida." : "";
@@ -701,10 +729,10 @@ function pintarLote() {
   const socios = datosMov.socios.filter((s) => s.id !== "S001" && (s.intExtra > 0.5 || s.extraInv > 0));
   $("#loteTabla").innerHTML = `<tr><th></th><th>Socio</th><th class="num">Por retirar</th><th class="num">Retira</th></tr>` + socios.map((s) => {
     const ya = datosMov.movs.some((m) => m.socio === s.id && m.tipo === "Retiro de Interes de Socio" && sinTildes(m.desc).includes(sinTildes("Intereses " + mes + " ")));
-    const p = previo[s.id] || { ok: s.intExtra > 0.5, v: s.intExtra > 0.5 ? Math.floor(s.intExtra * 100) / 100 : "" };
+    const p = previo[s.id] || { ok: s.intExtra > 0.5, v: s.intExtra > 0.5 ? String(Math.floor(s.intExtra * 100) / 100).replace(".", ",") : "" };
     return `<tr data-s="${s.id}" class="${ya ? "hecho" : ""}"><td><input type="checkbox" ${ya ? "disabled" : p.ok ? "checked" : ""}></td>
       <td>${s.id} ${esc(corto(s))}${ya ? " <small>(ya retiró " + esc(mes) + ")</small>" : ""}</td><td class="num">${fmtEntero(s.intExtra)}</td>
-      <td><input class="monto num" type="number" step="any" value="${ya ? "" : p.v}" ${ya ? "disabled" : ""}></td></tr>`;
+      <td><input class="monto num dinero" type="text" inputmode="decimal" value="${ya ? "" : textoDinero(aNumero(p.v))}" ${ya ? "disabled" : ""} title="Máximo ${fmt(s.intExtra)}"></td></tr>`;
   }).join("");
   $("#loteTabla").querySelectorAll("input").forEach((x) => x.addEventListener("change", pintarLote));
   const regs = filasLote(), malos = regs.filter((r) => r._exceso);
@@ -717,8 +745,8 @@ function pintarLote() {
 
 function filasLote() {
   const mes = $("#loteMes").value, fecha = $("#loteFecha").value ? fechaASerial($("#loteFecha").value) : "";
-  return [...$("#loteTabla").querySelectorAll("tr[data-s]")].filter((tr) => { const c = tr.querySelector("input[type=checkbox]"); return c.checked && !c.disabled && Number(tr.querySelector("input.monto").value) > 0; }).map((tr) => {
-    const s = datosMov.socios.find((x) => x.id === tr.dataset.s), monto = Number(tr.querySelector("input.monto").value);
+  return [...$("#loteTabla").querySelectorAll("tr[data-s]")].filter((tr) => { const c = tr.querySelector("input[type=checkbox]"); return c.checked && !c.disabled && aNumero(tr.querySelector("input.monto").value) > 0; }).map((tr) => {
+    const s = datosMov.socios.find((x) => x.id === tr.dataset.s), monto = aNumero(tr.querySelector("input.monto").value);
     const r = { "Fecha": fecha, "ID Socio": s.id, "Tipo Movimiento": "Retiro de Interes de Socio", "Monto": monto, "Descripción/Referencia": `Retiro Intereses ${mes} - ${corto(s)}` };
     Object.defineProperty(r, "_exceso", { value: monto > s.intExtra + 0.5, enumerable: false });
     return r;
@@ -890,9 +918,20 @@ async function diagnosticar() {
     if (faltanTablas.length) return { esBalance: false, faltanTablas };
     const enc = Object.keys(COLS_CLAVE).map((n) => { const r = ctx.workbook.tables.getItem(n).getHeaderRowRange(); r.load("values"); return [n, r]; });
     await ctx.sync();
+    const encSoc = ctx.workbook.tables.getItem("TablaSocios").getHeaderRowRange(); encSoc.load("values");
+    await ctx.sync();
     const faltan = [];
     hojas.forEach(([n, h]) => { if (h.isNullObject) faltan.push(`hoja interna ${n}`); });
     enc.forEach(([n, r]) => COLS_CLAVE[n].forEach((c) => { if (!r.values[0].map((x) => String(x).trim()).includes(c)) faltan.push(`columna «${c}»`); }));
+    if (String(encSoc.values[0][0]).trim() !== "ID Socio") faltan.push("encabezado «ID Socio» en SOCIOS");
+    // que las hojas internas tengan sus fórmulas (una preparación interrumpida las deja incompletas)
+    if (!faltan.length) {
+      const muestras = [["LISTAS", "A2"], ["LISTAS", "C51"], ["REGISTRO", "J121"], ["REGISTRO", "G168"], ["PARTICIPACION_PRESTAMOS", "T1"]]
+        .map(([h, a]) => { const r = ctx.workbook.worksheets.getItem(h).getRange(a); r.load("formulas"); return [h + "!" + a, r]; });
+      await ctx.sync();
+      const sinF = muestras.filter(([, r]) => !String(r.formulas[0][0]).startsWith("=")).map(([a]) => a);
+      if (sinF.length) faltan.push("fórmulas en " + sinF.join(", ") + " (la preparación anterior quedó incompleta)");
+    }
     return { esBalance: true, listo: faltan.length === 0, faltan };
   });
 }
@@ -962,6 +1001,21 @@ async function prepararLibro() {
       // cálculo manual mientras se escriben las fórmulas (si la versión de Excel lo permite)
       let modo = null;
       try { wb.application.load("calculationMode"); await ctx.sync(); modo = wb.application.calculationMode; wb.application.calculationMode = "Manual"; await ctx.sync(); } catch (e) { modo = null; }
+      // 0. verificación previa: que existan todas las columnas que usan las fórmulas (antes de tocar nada)
+      paso = "revisando las tablas";
+      const tablasUsadas = [...new Set([...M.referencias.map((x) => x[0]), ...M.tablas.map((x) => x.tabla)])];
+      const encab = Object.fromEntries(tablasUsadas.map((t) => { const r = wb.tables.getItem(t).getHeaderRowRange(); r.load("values"); return [t, r]; }));
+      await ctx.sync();
+      const cols = (t) => encab[t].values[0].map((x) => String(x).trim());
+      // SOCIOS con el encabezado de la primera columna en blanco: se le devuelve su nombre (Excel actualiza las fórmulas)
+      if (cols("TablaSocios")[0] === "") {
+        paso = "nombrando la columna ID Socio";
+        wb.tables.getItem("TablaSocios").columns.getItemAt(0).name = "ID Socio";
+        await ctx.sync();
+        encab.TablaSocios.values[0][0] = "ID Socio";
+      }
+      const faltanCols = [...M.referencias, ...M.tablas.filter((x) => !x.nueva).map((x) => [x.tabla, x.col])].filter(([t, c]) => !cols(t).includes(c));
+      if (faltanCols.length) throw new Error("al libro le faltan estas columnas: " + [...new Set(faltanCols.map(([t, c]) => `«${c}» (${t})`))].join(", ") + ". No se modificó nada más");
       // 1. hojas internas (vacías por ahora)
       paso = "creando las hojas internas";
       const hojas = {};
@@ -993,9 +1047,13 @@ async function prepararLibro() {
       await ctx.sync();
       // 3. nombres
       paso = "creando los nombres";
-      for (const [n, f] of Object.entries(M.nombres)) {
-        const nm = wb.names.getItemOrNullObject(n); nm.load("isNullObject"); await ctx.sync();
-        if (nm.isNullObject) wb.names.add(n, f);
+      // se crean siempre de nuevo y apuntando a un rango (una versión anterior los dejó dañados)
+      for (const [n, [h, a]] of Object.entries(M.nombres)) {
+        const nm = wb.names.getItemOrNullObject(n); nm.load("isNullObject,value"); await ctx.sync();
+        const esperado = ("=" + h + "!" + a.replace(/([A-Z]+)(\d+)/g, "$$$1$$$2")).toUpperCase();
+        if (!nm.isNullObject && String(nm.value).replace(/['\s]/g, "").toUpperCase() === esperado) continue;
+        if (!nm.isNullObject) { nm.delete(); await ctx.sync(); }
+        wb.names.add(n, wb.worksheets.getItem(h).getRange(a));
       }
       await ctx.sync();
       // 4. columnas nuevas en las tablas
@@ -1024,7 +1082,7 @@ async function prepararLibro() {
         ocupado(true, `Actualizando fórmulas (${i + 1} de ${conF.length})…`);
         const r = wb.tables.getItem(x.tabla).columns.getItem(x.col).getDataBodyRange(); r.load("rowCount"); await ctx.sync();
         r.formulas = Array.from({ length: r.rowCount }, () => [x.formula]);
-        await ctx.sync();
+        try { await ctx.sync(); } catch (e) { throw new Error(`Excel no aceptó la fórmula de «${x.col}» (${x.tabla}): ${e.message}`); }
       }
       // 7. ID del pago a distribuir
       paso = "enlazando la distribución";
@@ -1062,8 +1120,8 @@ Office.onReady(async (info) => {
   $("#distribuir").addEventListener("click", distribuir);
   // nuevo préstamo
   ["#npCliente", "#npTasa", "#npDia"].forEach((s) => $(s).addEventListener("input", () => calcularPrestamo(false)));
-  ["#npMonto", "#npRet", "#npRetener"].forEach((s) => $(s).addEventListener("input", () => calcularPrestamo(true)));
-  $("#npRetener").addEventListener("change", () => calcularPrestamo(true));
+  ["#npMonto", "#npRetPct", "#npRetValor"].forEach((s) => $(s).addEventListener("input", () => calcularPrestamo(true)));
+  $("#npRetModo").addEventListener("change", () => calcularPrestamo(true));
   $("#npFecha").addEventListener("change", () => { $("#npDia").value = Number($("#npFecha").value.slice(8, 10)) || ""; calcularPrestamo(false); });
   $("#npRepartir").addEventListener("click", () => calcularPrestamo(true));
   $("#npTodos").addEventListener("change", () => $("#npFondeo").classList.toggle("todos", $("#npTodos").checked));

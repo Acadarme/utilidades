@@ -71,3 +71,11 @@ h4 { margin: 14px 0 4px; font-size: 13px; }
 .fondeo.todos tr.sinDisp { display: table-row; }
 .segmento { flex-wrap: wrap; }
 .segmento label { white-space: nowrap; }
+input.dinero { text-align: right; font-variant-numeric: tabular-nums; }
+input.excede { border-color: #a4262c !important; background: #fde7e9 !important; }
+#movMax { display: block; margin-top: 3px; }
+.num, .datos td:last-child { white-space: nowrap; }
+.fondeo th:nth-child(1), .fondeo td:nth-child(1) { width: 27%; }
+.fondeo th:nth-child(2), .fondeo td:nth-child(2) { width: 21%; font-size: 10.5px; }
+.fondeo th:nth-child(3) { width: 33%; }
+.fondeo input.dinero { font-size: 10.5px; padding: 3px 2px; }
