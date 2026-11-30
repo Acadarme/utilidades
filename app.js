@@ -2,6 +2,7 @@
    Usa la hoja REGISTRO del libro como motor de cálculo: escribe las entradas en sus celdas
    amarillas, lee los resultados y escribe las filas directamente en las tablas. */
 "use strict";
+const VERSION = "1.1.0";
 
 const HOJA = "REGISTRO";
 const C = {
@@ -317,23 +318,571 @@ async function vistaSocio() {
   } catch (e) { $("#sDatos").innerHTML = `<tr><td>Error: ${esc(e.message)}</td></tr>`; caja.hidden = false; }
 }
 
+/* ================= tablas del libro (lectura y escritura directa) ================= */
+const T = {
+  socios:    { tabla: "TablaSocios", hoja: "SOCIOS" },
+  ahorros:   { tabla: "TablaAhorros", hoja: "AHORROS", clave: "ID Socio", id: "ID Transacción Ahorro", prefijo: "AH" },
+  mov:       { tabla: "TablaCapitalMov", hoja: "CAPITAL_SOCIOS_MOV", clave: "ID Socio", id: "ID Movimiento", prefijo: " MOV" },
+  ieg:       { tabla: "TablaIngresosEgresosGral", hoja: "INGRESOS_EGRESOS_GRAL", clave: "Tipo (Ingreso/Egreso)", id: "ID Transacción IEG", prefijo: "IEG" },
+  prestamos: { tabla: "TablaPrestamos", hoja: "PRESTAMOS", clave: "Nombre del Deudor (Cliente)", id: "ID Préstamo", prefijo: "P" },
+  partic:    { tabla: "TablaParticipacionPrestamos", hoja: "PARTICIPACION_PRESTAMOS", clave: "ID Préstamo", id: "ID Participación", prefijo: "PART" },
+  pagos:     { tabla: "TablaPagosPrestamos", hoja: "PAGOS_PRESTAMOS" },
+};
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const MULTAS = { "": 0, "Multa Inasistencia": 10000, "Multa Llegada Tarde": 5000 };
+const colLetra = (i) => { let s = ""; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const vacio = (x) => x === null || x === undefined || String(x).trim() === "";
+const num = (x) => (typeof x === "number" && isFinite(x) ? x : 0);
+const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const mesDe = (iso) => { const [y, m] = iso.split("-").map(Number); return { mes: MESES[m - 1], anio: y, m }; };
+const titulo = (s) => String(s).toLowerCase().replace(/(^|\s)(\p{L})/gu, (a, b, c) => b + c.toUpperCase());
+const leerNumero = (el) => { const v = String(el.value).trim(); return v === "" ? NaN : Number(v); };
+
+function vistaTabla(def, values, address) {
+  const m = String(address).match(/!\$?([A-Z]+)\$?(\d+)/);
+  if (!m || m[1] !== "A") throw new Error(`La tabla ${def.tabla} no empieza en la columna A.`);
+  const hdr = values[0].map((h) => sinTildes(String(h ?? "").trim()));
+  const idx = (n) => { const i = hdr.indexOf(sinTildes(n)); if (i < 0) throw new Error(`No encuentro la columna "${n}" en ${def.hoja}.`); return i; };
+  const filas = values.slice(1);
+  return { def, filaEnc: +m[2], filas, idx, v: (f, n) => f[idx(n)], usadas: () => filas.filter((f) => !vacio(f[idx(def.clave || def.id || hdr[0])])) };
+}
+
+async function leerTablas(ctx, ...defs) {
+  const rs = defs.map((d) => { const r = ctx.workbook.tables.getItem(d.tabla).getRange(); r.load("values,address"); return r; });
+  await ctx.sync();
+  return rs.map((r, i) => vistaTabla(defs[i], r.values, r.address));
+}
+
+/* Escribe registros nuevos ({"Nombre de columna": valor}) al final de la tabla, solo en las columnas indicadas:
+   las columnas con fórmula se calculan solas. Usa el ID que ya esté en la fila o genera el siguiente. */
+async function agregarFilas(ctx, vista, registros) {
+  const { def, filas, idx, filaEnc } = vista;
+  const largoOriginal = filas.length;
+  const kc = idx(def.clave), ic = idx(def.id);
+  let ultima = -1;
+  filas.forEach((f, i) => { if (!vacio(f[kc])) ultima = i; });
+  const desde = ultima + 1, n = registros.length;
+  const cols = [...new Set(registros.flatMap((r) => Object.keys(r)))];
+  for (let i = desde; i < Math.min(filas.length, desde + n); i++)
+    for (const c of cols) if (!vacio(filas[i][idx(c)])) throw new Error(`La fila ${filaEnc + 1 + i} de ${def.hoja} ya tiene datos en "${c}". Revísala antes de continuar.`);
+  const tabla = ctx.workbook.tables.getItem(def.tabla);
+  for (let i = 0; i < desde + n - filas.length; i++) tabla.rows.add();
+  let max = 0;
+  const re = new RegExp("^\\s*" + def.prefijo.trim() + "(\\d+)\\s*$");
+  filas.forEach((f) => { const m = String(f[ic] ?? "").match(re); if (m) max = Math.max(max, +m[1]); });
+  const ids = registros.map((_, k) => { const i = desde + k; const ex = i < filas.length ? filas[i][ic] : ""; return !vacio(ex) ? String(ex) : def.prefijo + String(++max).padStart(4, "0"); });
+  const h = ctx.workbook.worksheets.getItem(def.hoja);
+  const r1 = filaEnc + 1 + desde, r2 = r1 + n - 1;
+  const escribir = (ci, vals) => {
+    const rg = h.getRange(`${colLetra(ci)}${r1}:${colLetra(ci)}${r2}`);
+    if (vals.some((x) => typeof x === "string" && x.startsWith("="))) rg.formulas = vals.map((x) => [x]); else rg.values = vals.map((x) => [x]);
+  };
+  escribir(ic, ids);
+  for (const c of cols) escribir(idx(c), registros.map((r) => (r[c] === undefined || r[c] === null ? "" : r[c])));
+  // actualiza la copia local para que una segunda escritura en la misma tabla siga después
+  registros.forEach((r, k) => { const i = desde + k; const f = filas[i] || (filas[i] = new Array(filas[0]?.length || cols.length).fill("")); f[ic] = ids[k]; for (const c of cols) f[idx(c)] = r[c] ?? ""; });
+  // si hubo que agrandar la tabla, se asegura de que las filas nuevas tengan las fórmulas de la fila anterior
+  if (desde + n > largoOriginal && largoOriginal > 0) {
+    const ancho = colLetra(filas[0].length - 1), plantillaFila = filaEnc + largoOriginal;
+    const pr1 = Math.max(r1, plantillaFila + 1);
+    await ctx.sync();
+    const tpl = h.getRange(`A${plantillaFila}:${ancho}${plantillaFila}`); tpl.load("formulasR1C1");
+    const nuevas = h.getRange(`A${pr1}:${ancho}${r2}`); nuevas.load("formulasR1C1");
+    await ctx.sync();
+    tpl.formulasR1C1[0].forEach((fx, j) => {
+      if (typeof fx !== "string" || !fx.startsWith("=")) return;
+      nuevas.formulasR1C1.forEach((fila, k) => { if (vacio(fila[j])) h.getRange(`${colLetra(j)}${pr1 + k}`).formulasR1C1 = [[fx]]; });
+    });
+  }
+  return { ids, filas: [r1, r2] };
+}
+
+async function leerLista(ctx, nombre) {
+  const r = ctx.workbook.names.getItem(nombre).getRange(); r.load("values"); await ctx.sync();
+  return r.values.map((f) => f[0]).filter((v) => !vacio(v)).map(String);
+}
+
+/* datos de socios */
+function sociosDe(vs) {
+  return vs.usadas().map((f) => ({
+    id: String(vs.v(f, "ID Socio")).trim(), nombre: String(vs.v(f, "Nombre Socio") ?? "").replace(/\s+/g, " ").trim(),
+    fondo: num(vs.v(f, "Fondo de Ahorro Neto")), disp: num(vs.v(f, "Ahorros Disponibles del Socio")),
+    extraInv: num(vs.v(f, "Capital Extra Invertido")), intAhorro: num(vs.v(f, "Total Intereses de Ahorros")),
+    intExtra: num(vs.v(f, "Intereses de Aporte Extra por Pagar")), capExtra: num(vs.v(f, "Capital de Aporte Extra por Pagar")),
+    liquidez: num(vs.v(f, "Capital Disponible (Liquidez Retirable)")), patrimonio: num(vs.v(f, "Patrimonio Total del Socio")),
+  }));
+}
+function nombreCorto(nombre) {
+  const p = nombre.split(" ").filter(Boolean);
+  if (p.length >= 3) return titulo(`${p[2]} ${p[0]}`);
+  return titulo(nombre);
+}
+const socioActivo = (s) => s.id !== "S001" && s.fondo > 1;
+
+/* ================= 4. NUEVO PRÉSTAMO ================= */
+let datosPrestamo = null;   // { socios, siguienteId }
+
+async function prepararPrestamo() {
+  const msg = $("#msgNp");
+  try {
+    await Excel.run(async (ctx) => {
+      const [vs, vp] = await leerTablas(ctx, T.socios, T.prestamos);
+      const socios = sociosDe(vs);
+      let max = 0; vp.filas.forEach((f) => { const m = String(vp.v(f, "ID Préstamo") ?? "").match(/^P(\d+)$/); if (m) max = Math.max(max, +m[1]); });
+      const clientes = [...new Set(vp.usadas().map((f) => String(vp.v(f, "Nombre del Deudor (Cliente)")).trim()))].sort();
+      $("#npClientes").innerHTML = clientes.map((c) => `<option value="${esc(c)}">`).join("");
+      datosPrestamo = { socios, siguienteId: "P" + String(max + 1).padStart(4, "0") };
+    });
+    if (!$("#npFecha").value) $("#npFecha").value = hoyISO();
+    if (!$("#npDia").value) $("#npDia").value = Number($("#npFecha").value.slice(8, 10));
+    calcularPrestamo(true);
+  } catch (e) { mensaje(msg, "No pude leer los datos: " + e.message, "error"); }
+}
+
+function montosPrestamo() {
+  const neto = leerNumero($("#npMonto"));
+  const ret = $("#npRetener").checked ? leerNumero($("#npRet")) / 100 : 0;
+  const bruto = isNaN(neto) ? NaN : neto / (1 - ret);
+  return { neto, ret, bruto, retencion: bruto - neto };
+}
+
+/* Reparto sugerido: los aportes extra que escribas primero; el resto, proporcional a los ahorros disponibles
+   de cada socio (sin pasar de lo disponible). Lo que falte lo pone ASAI (S001). */
+function calcularPrestamo(repartir) {
+  const msg = $("#msgNp"), btn = $("#guardarNp");
+  if (!datosPrestamo) return;
+  const { neto, ret, bruto, retencion } = montosPrestamo();
+  $("#npId").textContent = datosPrestamo.siguienteId;
+  $("#npBruto").textContent = isNaN(bruto) ? "—" : fmt(bruto);
+  $("#npRetencion").textContent = isNaN(bruto) || !ret ? "—" : fmt(retencion);
+  const socios = datosPrestamo.socios.filter((s) => s.id === "S001" || socioActivo(s));
+  const tb = $("#npFondeo");
+  if (repartir || !tb.children.length) {
+    const extras = Object.fromEntries([...tb.querySelectorAll("input.extra")].map((i) => [i.dataset.s, Number(i.value) || 0]));
+    const totalExtra = Object.values(extras).reduce((a, b) => a + b, 0);
+    const resto = isNaN(bruto) ? 0 : Math.max(0, bruto - totalExtra);
+    const otros = socios.filter((s) => s.id !== "S001");
+    const sumaDisp = otros.reduce((a, s) => a + Math.max(0, s.disp), 0);
+    const ahorro = {};
+    otros.forEach((s) => { const d = Math.max(0, s.disp); ahorro[s.id] = sumaDisp > 0 ? (sumaDisp >= resto ? resto * d / sumaDisp : d) : 0; });
+    ahorro.S001 = Math.max(0, resto - Object.values(ahorro).reduce((a, b) => a + b, 0));
+    tb.innerHTML = `<tr><th>Socio</th><th class="num">Disponible</th><th class="num">De ahorros</th><th class="num">Extra</th></tr>` +
+      socios.map((s) => `<tr class="${s.id !== "S001" && s.disp <= 0.5 && !extras[s.id] ? "sinDisp" : ""}"><td title="${esc(s.nombre)}">${s.id} ${esc(nombreCorto(s.nombre))}</td><td class="num">${fmtEntero(Math.max(0, s.disp))}</td>
+        <td><input class="ahorro num" type="number" step="any" data-s="${s.id}" value="${Math.round(ahorro[s.id] * 100) / 100}"></td>
+        <td><input class="extra num" type="number" step="any" data-s="${s.id}" value="${extras[s.id] || ""}" placeholder="0"></td></tr>`).join("");
+    tb.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => calcularPrestamo(false)));
+    const ocultos = tb.querySelectorAll("tr.sinDisp").length;
+    $("#npTodos").parentElement.hidden = !ocultos;
+    $("#npTodosN").textContent = ocultos;
+    tb.classList.toggle("todos", $("#npTodos").checked);
+  }
+  // totales y validación
+  const suma = (cl) => [...tb.querySelectorAll("input." + cl)].reduce((a, i) => a + (Number(i.value) || 0), 0);
+  const sAh = suma("ahorro"), sEx = suma("extra"), dif = (isNaN(bruto) ? 0 : bruto) - sAh - sEx;
+  $("#npTotales").innerHTML = `Ahorros ${fmt(sAh)} + extra ${fmt(sEx)} = <b>${fmt(sAh + sEx)}</b>` + (Math.abs(dif) > 1 ? ` · <span class="rojo">faltan ${fmt(dif)}</span>` : " ✓");
+  const asai = datosPrestamo.socios.find((s) => s.id === "S001");
+  const sobre = [...tb.querySelectorAll("input.ahorro")].filter((i) => { const s = datosPrestamo.socios.find((x) => x.id === i.dataset.s); return (Number(i.value) || 0) > Math.max(0, s.disp) + 1; }).map((i) => i.dataset.s);
+  const cliente = $("#npCliente").value.trim();
+  let error = "", aviso = "";
+  if (!cliente) error = "Escribe el nombre del cliente.";
+  else if (isNaN(neto) || neto <= 0) error = "Escribe el monto que recibe el cliente.";
+  else if (!$("#npFecha").value) error = "Elige la fecha de entrega.";
+  else if (Math.abs(dif) > 1) error = "El reparto entre socios debe sumar el monto del préstamo. Usa «Repartir de nuevo» o ajusta las casillas.";
+  if (!error && sobre.length) aviso = `Atención: ${sobre.join(", ")} aporta más ahorro del que tiene disponible` + (sobre.includes("S001") ? ` (ASAI tiene ${fmt(asai.disp)}). Si hace falta dinero, agrega aportes extra.` : ".");
+  mensaje(msg, error || aviso || `Listo para guardar ${datosPrestamo.siguienteId}.`, error ? "alerta" : aviso ? "alerta" : "ok");
+  bloquear(btn, !!error);
+}
+
+async function guardarPrestamo() {
+  const msg = $("#msgNp");
+  ocupado(true, "Guardando el préstamo…");
+  try {
+    const { neto, ret, bruto, retencion } = montosPrestamo();
+    const cliente = $("#npCliente").value.trim(), fecha = fechaASerial($("#npFecha").value);
+    const tasa = leerNumero($("#npTasa")) / 100, dia = leerNumero($("#npDia"));
+    const aportes = [...$("#npFondeo").querySelectorAll("tr")].slice(1).map((tr) => ({
+      socio: tr.querySelector("input.ahorro").dataset.s, ah: Number(tr.querySelector("input.ahorro").value) || 0, ex: Number(tr.querySelector("input.extra").value) || 0,
+    }));
+    // el redondeo de las casillas se corrige en ASAI para que la suma sea exacta
+    const dif = bruto - aportes.reduce((a, x) => a + x.ah + x.ex, 0);
+    if (Math.abs(dif) > 1) throw new Error("el reparto no suma el monto del préstamo.");
+    aportes.find((x) => x.socio === "S001").ah += dif;
+    let id;
+    await Excel.run(async (ctx) => {
+      const [vp, vi, va] = await leerTablas(ctx, T.prestamos, T.ieg, T.partic);
+      const factor = Math.round((1 - ret) * 10000) / 10000;
+      const r = await agregarFilas(ctx, vp, [{
+        "Fecha de Entrega del Préstamo": fecha, "Nombre del Deudor (Cliente)": cliente,
+        "Monto Original Prestado": ret ? `=${neto}/${factor}` : neto,
+        "Tasa de Interés Anual (%)": tasa, "Frecuencia de Cálculo de Interés": "Anual", "Estado": "Activo",
+        "Día de Pago Pactado": isNaN(dia) ? "" : dia,
+      }]);
+      id = r.ids[0];
+      if (ret) await agregarFilas(ctx, vi, [{ "Fecha": fecha, "Tipo (Ingreso/Egreso)": "Ingreso", "Categoría": "Garantía Préstamo", "Subcategoría": "Retencion", "Descripción": `Retención ${cliente}`, "Monto": retencion }]);
+      await agregarFilas(ctx, va, aportes.map((x) => ({ "Fecha": fecha, "ID Préstamo": id, "ID Socio": x.socio, "Aporte desde Ahorros Inicial": x.ah, "Aporte Extra (Adicional)": x.ex || "" })));
+      await ctx.sync();
+      await recalcular(ctx);
+      const [vp2] = await leerTablas(ctx, T.prestamos);
+      const f = vp2.filas.find((x) => String(vp2.v(x, "ID Préstamo")) === id);
+      const conc = f ? vp2.v(f, "Estado de Conciliación de Capital") : "?";
+      $("#resNp").innerHTML = `<h3>Préstamo ${esc(id)} guardado ✓</h3><table class="datos">
+        <tr><td>Cliente</td><td>${esc(cliente)}</td></tr><tr><td>Monto del préstamo</td><td>${fmt(bruto)}</td></tr>
+        ${ret ? `<tr><td>Retención (ingreso ${esc("IEG")})</td><td>${fmt(retencion)}</td></tr>` : ""}
+        <tr><td>Socios que participan</td><td>${aportes.filter((x) => x.ah + x.ex > 0).length}</td></tr>
+        <tr><td>Conciliación</td><td>${esc(conc)}</td></tr></table>`;
+      $("#resNp").hidden = false;
+      mensaje(msg, conc === "OK" ? "" : "Revisa la conciliación del préstamo en la hoja PRESTAMOS.", conc === "OK" ? "" : "alerta");
+    });
+    await refrescarListas();
+    ["#npCliente", "#npMonto"].forEach((s) => ($(s).value = ""));
+    $("#npFondeo").innerHTML = ""; datosPrestamo = null; bloquear($("#guardarNp"), true);
+    await prepararPrestamo();
+  } catch (e) { mensaje(msg, "No se guardó: " + e.message, "error"); }
+  finally { ocupado(false); }
+}
+
+/* ================= 5. AHORROS DEL MES ================= */
+let datosAhorro = null;
+
+async function prepararAhorros() {
+  const msg = $("#msgAh");
+  try {
+    if (!$("#ahFecha").value) { const h = hoyISO(); $("#ahFecha").value = h.slice(0, 8) + "01"; }
+    await Excel.run(async (ctx) => {
+      const [vs, va] = await leerTablas(ctx, T.socios, T.ahorros);
+      const filas = va.usadas();
+      // cuota más común en los últimos registros
+      const recientes = filas.slice(-60), cuenta = {};
+      recientes.forEach((f) => { const k = num(va.v(f, "Monto Ahorro")) - num(va.v(f, "Cuota Admin. Aplicada")) + "|" + num(va.v(f, "Cuota Admin. Aplicada")); cuenta[k] = (cuenta[k] || 0) + 1; });
+      const [base, admin] = (Object.entries(cuenta).sort((a, b) => b[1] - a[1])[0]?.[0] || "100000|10000").split("|").map(Number);
+      if (!$("#ahBase").value) $("#ahBase").value = base;
+      if (!$("#ahAdmin").value) $("#ahAdmin").value = admin;
+      datosAhorro = { socios: sociosDe(vs).filter(socioActivo), registros: filas.map((f) => ({ socio: String(va.v(f, "ID Socio")).trim(), desc: String(va.v(f, "Descripción") ?? "") })) };
+    });
+    $("#ahTabla").innerHTML = "";
+    pintarAhorros();
+  } catch (e) { mensaje(msg, "No pude leer los datos: " + e.message, "error"); }
+}
+
+function descAhorro() { const { mes, anio } = mesDe($("#ahFecha").value || hoyISO()); return `Cuota ${mes} ${anio}`; }
+
+function pintarAhorros() {
+  if (!datosAhorro) return;
+  const d = descAhorro(); $("#ahDesc").textContent = d;
+  const base = leerNumero($("#ahBase")) || 0, admin = leerNumero($("#ahAdmin")) || 0;
+  const previo = Object.fromEntries([...$("#ahTabla").querySelectorAll("tr[data-s]")].map((tr) => [tr.dataset.s, { m: tr.querySelector("select").value, ok: tr.querySelector("input[type=checkbox]").checked }]));
+  $("#ahTabla").innerHTML = `<tr><th></th><th>Socio</th><th>Multa</th><th class="num">Paga</th></tr>` + datosAhorro.socios.map((s) => {
+    const ya = datosAhorro.registros.some((r) => r.socio === s.id && sinTildes(r.desc).startsWith(sinTildes(d)));
+    const p = previo[s.id] || { m: "", ok: true };
+    return `<tr data-s="${s.id}" class="${ya ? "hecho" : ""}"><td><input type="checkbox" ${ya ? "disabled" : p.ok ? "checked" : ""}></td>
+      <td title="${esc(s.nombre)}">${s.id} ${esc(nombreCorto(s.nombre))}${ya ? " <small>(ya registrado)</small>" : ""}</td>
+      <td><select ${ya ? "disabled" : ""}>${Object.keys(MULTAS).map((k) => `<option value="${esc(k)}" ${k === p.m ? "selected" : ""}>${k ? k.replace("Multa ", "") + " +" + fmtEntero(MULTAS[k]) : "—"}</option>`).join("")}</select></td>
+      <td class="num">${ya ? "" : fmtEntero(base + admin + MULTAS[p.m])}</td></tr>`;
+  }).join("");
+  $("#ahTabla").querySelectorAll("input,select").forEach((x) => x.addEventListener("change", pintarAhorros));
+  const sel = filasAhorro();
+  const total = sel.reduce((a, r) => a + r["Monto Ahorro"], 0);
+  $("#ahTotal").textContent = `${sel.length} cuota(s) · ${fmtEntero(total)}`;
+  bloquear($("#guardarAh"), !sel.length || !base);
+  mensaje($("#msgAh"), sel.length ? "" : "No hay cuotas marcadas para registrar.", sel.length ? "" : "info");
+}
+
+function filasAhorro() {
+  const base = leerNumero($("#ahBase")) || 0, admin = leerNumero($("#ahAdmin")) || 0, d = descAhorro(), fecha = fechaASerial($("#ahFecha").value);
+  return [...$("#ahTabla").querySelectorAll("tr[data-s]")].filter((tr) => { const c = tr.querySelector("input[type=checkbox]"); return c.checked && !c.disabled; }).map((tr) => {
+    const m = tr.querySelector("select").value;
+    return { "Fecha Ahorro": fecha, "ID Socio": tr.dataset.s, "Monto Ahorro": base + admin + MULTAS[m], "Cuota Admin. Aplicada": admin + MULTAS[m], "Confirmado": "Sí", "Descripción": m ? `${d} + ${m}` : d };
+  });
+}
+
+async function guardarAhorros() {
+  const msg = $("#msgAh"), regs = filasAhorro();
+  if (!regs.length) return;
+  ocupado(true, "Registrando cuotas…");
+  try {
+    let r;
+    await Excel.run(async (ctx) => {
+      const [va] = await leerTablas(ctx, T.ahorros);
+      r = await agregarFilas(ctx, va, regs);
+      await ctx.sync(); await recalcular(ctx);
+    });
+    mensaje(msg, `Registradas ${regs.length} cuota(s): ${r.ids[0]} a ${r.ids[r.ids.length - 1]}.`, "ok");
+    datosAhorro = null; await prepararAhorros(); mensaje(msg, `Registradas ${regs.length} cuota(s): ${r.ids[0]} a ${r.ids[r.ids.length - 1]}.`, "ok");
+  } catch (e) { mensaje(msg, "No se guardó: " + e.message, "error"); }
+  finally { ocupado(false); }
+}
+
+/* ================= 6. MOVIMIENTOS DE SOCIO ================= */
+let datosMov = null, bSocioMov;
+
+async function prepararMov() {
+  const msg = $("#msgMov");
+  try {
+    await Excel.run(async (ctx) => {
+      const [vs, vm] = await leerTablas(ctx, T.socios, T.mov);
+      const tipos = await leerLista(ctx, "Lista_TiposMovCapital");
+      const movs = vm.usadas().map((f) => ({ socio: String(vm.v(f, "ID Socio")).trim(), tipo: String(vm.v(f, "Tipo Movimiento")), monto: num(vm.v(f, "Monto")), desc: String(vm.v(f, "Descripción/Referencia") ?? "") }));
+      datosMov = { socios: sociosDe(vs), movs, tipos };
+    });
+    const selT = $("#movTipo");
+    if (!selT.options.length) selT.innerHTML = datosMov.tipos.map((t) => `<option>${esc(t)}</option>`).join("");
+    if (!$("#movFecha").value) $("#movFecha").value = hoyISO();
+    if (!$("#loteFecha").value) $("#loteFecha").value = hoyISO();
+    bSocioMov.opciones = datosMov.socios.map((s) => `${s.id} · ${s.nombre}`);
+    // mes del lote: el siguiente al último lote de retiros de intereses
+    const ult = [...datosMov.movs].reverse().find((m) => m.tipo === "Retiro de Interes de Socio" && /Intereses\s+(\p{L}+)/u.test(m.desc));
+    const mesUlt = ult ? MESES.findIndex((x) => sinTildes(x) === sinTildes(ult.desc.match(/Intereses\s+(\p{L}+)/u)[1])) : -1;
+    const sel = $("#loteMes");
+    if (!sel.options.length) { sel.innerHTML = MESES.map((m) => `<option>${m}</option>`).join(""); sel.selectedIndex = mesUlt >= 0 ? (mesUlt + 1) % 12 : new Date().getMonth(); }
+    $("#loteTabla").innerHTML = "";
+    pintarMov(); pintarLote();
+  } catch (e) { mensaje(msg, "No pude leer los datos: " + e.message, "error"); }
+}
+
+const corto = (s) => { const m = datosMov && [...datosMov.movs].reverse().find((x) => x.socio === s.id && x.desc.includes(" - ")); return m ? m.desc.split(" - ").pop().replace(/\s+/g, " ").trim() : nombreCorto(s.nombre); };
+
+function limiteMov(s, tipo) {
+  if (tipo === "Retiro de Interes de Socio") return { max: s.intExtra, txt: "intereses de aporte extra por retirar" };
+  if (tipo === "Retiro de Ahorros de Socio") return { max: Math.max(0, s.disp), txt: "ahorros disponibles; lo demás está prestado" };
+  if (tipo === "Retiro de Capital de Socio") return { max: Math.max(0, s.capExtra), txt: "capital extra ya devuelto y sin retirar" };
+  return null;
+}
+
+function pintarMov() {
+  const msg = $("#msgMov"), btn = $("#guardarMov");
+  const s = datosMov && datosMov.socios.find((x) => bSocioMov.valor.startsWith(x.id + " "));
+  $("#movSaldos").hidden = !s;
+  if (!s) { mensaje(msg, "Elige un socio.", "info"); bloquear(btn, true); return; }
+  $("#movSaldos").innerHTML = `<table class="datos">
+    <tr><td>Fondo de ahorro</td><td>${fmt(s.fondo)}</td></tr>
+    <tr><td>Ahorros disponibles (no prestados)</td><td>${fmt(Math.max(0, s.disp))}</td></tr>
+    <tr><td>Capital extra invertido</td><td>${fmt(s.extraInv)}</td></tr>
+    <tr><td>Capital extra devuelto por retirar</td><td>${fmt(s.capExtra)}</td></tr>
+    <tr><td>Intereses de aporte extra por retirar</td><td>${fmt(s.intExtra)}</td></tr>
+    <tr class="fuerte"><td>Patrimonio</td><td>${fmt(s.patrimonio)}</td></tr></table>`;
+  const tipo = $("#movTipo").value, monto = leerNumero($("#movMonto"));
+  const desc = $("#movDesc");
+  if (!desc.dataset.editado) {
+    const { mes } = mesDe($("#movFecha").value || hoyISO());
+    const base = { "Retiro de Interes de Socio": `Retiro Intereses ${mes}`, "Retiro de Ahorros de Socio": "Retiro Ahorro", "Retiro de Capital de Socio": "Retiro Capital", "Ingreso Adicional (Socio)": "Aporte Extra", "Gasto Asumido por Socio": "Gasto asumido", "Ajuste por Capitalización de Intereses": "Ajuste capitalización" }[tipo] || tipo;
+    desc.value = `${base} - ${corto(s)}`;
+  }
+  const lim = limiteMov(s, tipo);
+  if (isNaN(monto) || monto <= 0) { mensaje(msg, "Escribe el monto.", "info"); bloquear(btn, true); return; }
+  if (lim && monto > lim.max + 0.5) {
+    const extra = tipo === "Retiro de Capital de Socio" ? " El resto está dentro de préstamos: retirarlo sería una «compra de cartera», que aún no está definida." : "";
+    mensaje(msg, `No alcanza: el máximo es ${fmt(lim.max)} — ${lim.txt}.${extra}`, "alerta"); bloquear(btn, true); return;
+  }
+  mensaje(msg, `Se registrará: ${tipo}, ${fmt(monto)} para ${s.id}.`, "ok"); bloquear(btn, false);
+}
+
+async function guardarMov() {
+  const msg = $("#msgMov");
+  const s = datosMov.socios.find((x) => bSocioMov.valor.startsWith(x.id + " "));
+  ocupado(true, "Guardando…");
+  try {
+    let r;
+    await Excel.run(async (ctx) => {
+      const [vm] = await leerTablas(ctx, T.mov);
+      r = await agregarFilas(ctx, vm, [{ "Fecha": fechaASerial($("#movFecha").value), "ID Socio": s.id, "Tipo Movimiento": $("#movTipo").value, "Monto": leerNumero($("#movMonto")), "Descripción/Referencia": $("#movDesc").value.trim() }]);
+      await ctx.sync(); await recalcular(ctx);
+    });
+    const txt = `Guardado ${r.ids[0].trim()}.`;
+    $("#movMonto").value = ""; delete $("#movDesc").dataset.editado;
+    await prepararMov(); mensaje(msg, txt, "ok");
+  } catch (e) { mensaje(msg, "No se guardó: " + e.message, "error"); }
+  finally { ocupado(false); }
+}
+
+function pintarLote() {
+  if (!datosMov) return;
+  const previo = Object.fromEntries([...$("#loteTabla").querySelectorAll("tr[data-s]")].map((tr) => [tr.dataset.s, { ok: tr.querySelector("input[type=checkbox]").checked, v: tr.querySelector("input.monto").value }]));
+  const mes = $("#loteMes").value;
+  const socios = datosMov.socios.filter((s) => s.id !== "S001" && (s.intExtra > 0.5 || s.extraInv > 0));
+  $("#loteTabla").innerHTML = `<tr><th></th><th>Socio</th><th class="num">Por retirar</th><th class="num">Retira</th></tr>` + socios.map((s) => {
+    const ya = datosMov.movs.some((m) => m.socio === s.id && m.tipo === "Retiro de Interes de Socio" && sinTildes(m.desc).includes(sinTildes("Intereses " + mes + " ")));
+    const p = previo[s.id] || { ok: s.intExtra > 0.5, v: s.intExtra > 0.5 ? Math.floor(s.intExtra * 100) / 100 : "" };
+    return `<tr data-s="${s.id}" class="${ya ? "hecho" : ""}"><td><input type="checkbox" ${ya ? "disabled" : p.ok ? "checked" : ""}></td>
+      <td>${s.id} ${esc(corto(s))}${ya ? " <small>(ya retiró " + esc(mes) + ")</small>" : ""}</td><td class="num">${fmtEntero(s.intExtra)}</td>
+      <td><input class="monto num" type="number" step="any" value="${ya ? "" : p.v}" ${ya ? "disabled" : ""}></td></tr>`;
+  }).join("");
+  $("#loteTabla").querySelectorAll("input").forEach((x) => x.addEventListener("change", pintarLote));
+  const regs = filasLote(), malos = regs.filter((r) => r._exceso);
+  $("#loteTotal").textContent = `${regs.length} retiro(s) · ${fmt(regs.reduce((a, r) => a + r["Monto"], 0))}`;
+  const msg = $("#msgLote");
+  if (malos.length) mensaje(msg, `Superan lo disponible: ${malos.map((r) => r["ID Socio"]).join(", ")}. Corrige el monto.`, "alerta");
+  else mensaje(msg, regs.length ? "" : "Nadie tiene intereses de aporte extra por retirar. Distribuye primero los pagos del mes.", regs.length ? "" : "info");
+  bloquear($("#guardarLote"), !regs.length || malos.length > 0);
+}
+
+function filasLote() {
+  const mes = $("#loteMes").value, fecha = $("#loteFecha").value ? fechaASerial($("#loteFecha").value) : "";
+  return [...$("#loteTabla").querySelectorAll("tr[data-s]")].filter((tr) => { const c = tr.querySelector("input[type=checkbox]"); return c.checked && !c.disabled && Number(tr.querySelector("input.monto").value) > 0; }).map((tr) => {
+    const s = datosMov.socios.find((x) => x.id === tr.dataset.s), monto = Number(tr.querySelector("input.monto").value);
+    const r = { "Fecha": fecha, "ID Socio": s.id, "Tipo Movimiento": "Retiro de Interes de Socio", "Monto": monto, "Descripción/Referencia": `Retiro Intereses ${mes} - ${corto(s)}` };
+    Object.defineProperty(r, "_exceso", { value: monto > s.intExtra + 0.5, enumerable: false });
+    return r;
+  });
+}
+
+async function guardarLote() {
+  const msg = $("#msgLote"), regs = filasLote();
+  if (!regs.length) return;
+  ocupado(true, "Registrando retiros…");
+  try {
+    let r;
+    await Excel.run(async (ctx) => { const [vm] = await leerTablas(ctx, T.mov); r = await agregarFilas(ctx, vm, regs); await ctx.sync(); await recalcular(ctx); });
+    const txt = `Registrados ${regs.length} retiro(s): ${r.ids[0].trim()} a ${r.ids[r.ids.length - 1].trim()}.`;
+    await prepararMov(); mensaje(msg, txt, "ok");
+  } catch (e) { mensaje(msg, "No se guardó: " + e.message, "error"); }
+  finally { ocupado(false); }
+}
+
+/* ================= 7. INGRESOS Y EGRESOS ================= */
+let datosIeg = null;
+
+async function prepararIeg() {
+  const msg = $("#msgIeg");
+  try {
+    await Excel.run(async (ctx) => {
+      const [vi] = await leerTablas(ctx, T.ieg);
+      const cats = await leerLista(ctx, "Lista_CategoriasGral");
+      const filas = vi.usadas().map((f) => ({ id: vi.v(f, "ID Transacción IEG"), fecha: vi.v(f, "Fecha"), tipo: String(vi.v(f, "Tipo (Ingreso/Egreso)")), cat: String(vi.v(f, "Categoría") ?? ""), sub: String(vi.v(f, "Subcategoría") ?? ""), desc: String(vi.v(f, "Descripción") ?? ""), monto: num(vi.v(f, "Monto")) }));
+      datosIeg = { cats, filas };
+    });
+    const sel = $("#iegCat");
+    if (!sel.options.length) sel.innerHTML = datosIeg.cats.map((c) => `<option>${esc(c)}</option>`).join("");
+    if (!$("#iegFecha").value) $("#iegFecha").value = hoyISO();
+    pintarIeg();
+  } catch (e) { mensaje(msg, "No pude leer los datos: " + e.message, "error"); }
+}
+
+function pintarIeg() {
+  if (!datosIeg) return;
+  const tipo = document.querySelector("input[name=iegTipo]:checked").value, cat = $("#iegCat").value;
+  const subs = [...new Set(datosIeg.filas.filter((f) => f.cat === cat && f.tipo === tipo).map((f) => f.sub.trim()).filter(Boolean))];
+  $("#iegSubs").innerHTML = subs.map((s) => `<option value="${esc(s)}">`).join("");
+  $("#iegUltimos").innerHTML = `<tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th></tr>` + datosIeg.filas.slice(-6).reverse().map((f) =>
+    `<tr><td>${fmtFecha(f.fecha)}</td><td>${esc(f.tipo === "Egreso" ? "− " : "+ ")}${esc(f.sub.trim())}: ${esc(f.desc)}</td><td class="num">${fmtEntero(f.monto)}</td></tr>`).join("");
+  const monto = leerNumero($("#iegMonto")), ok = monto > 0 && $("#iegDesc").value.trim() && $("#iegFecha").value;
+  mensaje($("#msgIeg"), ok ? `Se registrará un ${tipo.toLowerCase()} de ${fmt(monto)} en «${cat}».` : "Completa descripción y monto.", ok ? "ok" : "info");
+  bloquear($("#guardarIeg"), !ok);
+}
+
+async function guardarIeg() {
+  const msg = $("#msgIeg");
+  ocupado(true, "Guardando…");
+  try {
+    let r;
+    await Excel.run(async (ctx) => {
+      const [vi] = await leerTablas(ctx, T.ieg);
+      r = await agregarFilas(ctx, vi, [{ "Fecha": fechaASerial($("#iegFecha").value), "Tipo (Ingreso/Egreso)": document.querySelector("input[name=iegTipo]:checked").value, "Categoría": $("#iegCat").value, "Subcategoría": $("#iegSub").value.trim(), "Descripción": $("#iegDesc").value.trim(), "Monto": leerNumero($("#iegMonto")) }]);
+      await ctx.sync(); await recalcular(ctx);
+    });
+    ["#iegSub", "#iegDesc", "#iegMonto"].forEach((s) => ($(s).value = ""));
+    await prepararIeg(); mensaje(msg, `Guardado ${r.ids[0]}.`, "ok");
+  } catch (e) { mensaje(msg, "No se guardó: " + e.message, "error"); }
+  finally { ocupado(false); }
+}
+
+/* ================= 8. RESUMEN ================= */
+async function prepararResumen() {
+  const caja = $("#resumen");
+  caja.innerHTML = `<p class="nota">Leyendo el libro…</p>`;
+  try {
+    await Excel.run(async (ctx) => {
+      const [vs, vp, va] = await leerTablas(ctx, T.socios, T.prestamos, T.ahorros);
+      const pend = (await cargarListasCtx(ctx)).pagos;
+      const socios = sociosDe(vs), hoy = fechaASerial(hoyISO());
+      const prest = vp.usadas().map((f) => ({ id: String(vp.v(f, "ID Préstamo")), cliente: String(vp.v(f, "Nombre del Deudor (Cliente)")), entrega: num(vp.v(f, "Fecha de Entrega del Préstamo")),
+        saldo: num(vp.v(f, "Capital Pendiente Actual")), estado: String(vp.v(f, "Estado") ?? "").trim(), conc: String(vp.v(f, "Estado de Conciliación de Capital") ?? ""),
+        ultimo: num(vp.v(f, "Última Fecha de Pago Registrada")), dia: vp.v(f, "Día de Pago Pactado") }));
+      const activos = prest.filter((p) => p.estado === "Activo" || p.estado === "Mora" || (!p.estado && p.saldo > 1));
+      const { mes, anio } = mesDe(hoyISO()), cuota = sinTildes(`Cuota ${mes} ${anio}`);
+      const pagaron = new Set(va.usadas().filter((f) => sinTildes(String(va.v(f, "Descripción") ?? "")).startsWith(cuota)).map((f) => String(va.v(f, "ID Socio")).trim()));
+      const faltanCuota = socios.filter((s) => socioActivo(s) && !pagaron.has(s.id));
+      const atrasados = activos.filter((p) => hoy - (p.ultimo > 1 ? p.ultimo : p.entrega) > 35).sort((a, b) => (a.ultimo || a.entrega) - (b.ultimo || b.entrega));
+      const alertas = [
+        ...prest.filter((p) => !p.estado).map((p) => `${p.id} ${p.cliente}: no tiene <b>Estado</b> (debería ser «Activo»).`),
+        ...prest.filter((p) => p.conc && p.conc !== "OK").map((p) => `${p.id} ${p.cliente}: la conciliación de capital dice «${esc(p.conc)}».`),
+        ...prest.filter((p) => p.estado === "Pagado" && p.saldo > 1).map((p) => `${p.id} ${p.cliente}: está «Pagado» pero tiene saldo ${fmt(p.saldo)}.`),
+        ...activos.filter((p) => p.saldo <= 1 && p.estado).map((p) => `${p.id} ${p.cliente}: saldo en cero; puedes marcarlo «Pagado».`),
+      ];
+      const sinDia = activos.filter((p) => vacio(p.dia)).length;
+      const tarj = (t, v, n) => `<div class="kpi"><span>${t}</span><b>${v}</b>${n ? `<small>${n}</small>` : ""}</div>`;
+      caja.innerHTML = `<div class="kpis">
+          ${tarj("Préstamos activos", activos.length, "capital " + fmtEntero(activos.reduce((a, p) => a + p.saldo, 0)))}
+          ${tarj("Pagos sin distribuir", pend.length, pend.length ? "usa «Distribuir»" : "al día")}
+          ${tarj("Disponible para prestar", fmtEntero(socios.reduce((a, s) => a + Math.max(0, s.disp), 0)), "ahorros no prestados")}
+          ${tarj("Intereses extra por retirar", fmtEntero(socios.reduce((a, s) => a + s.intExtra, 0)), "")}
+        </div>
+        <h4>Sin pago registrado hace más de 35 días (${atrasados.length})</h4>
+        ${atrasados.length ? `<details ${atrasados.length <= 8 ? "open" : ""}><summary>${atrasados.length <= 8 ? "Ver" : "Ver la lista"} · clic en uno para registrar su pago</summary><table class="lista">${atrasados.map((p) => `<tr><td><a href="#" data-p="${esc(p.id)}">${esc(p.id)} ${esc(p.cliente)}</a></td><td class="num">${p.ultimo > 1 ? "último " + fmtFecha(p.ultimo) : "sin pagos"}</td></tr>`).join("")}</table></details>` : `<p class="nota">Ninguno.</p>`}
+        <h4>Cuota de ${mes} pendiente (${faltanCuota.length})</h4>
+        <p class="nota">${faltanCuota.length ? faltanCuota.map((s) => `${s.id} ${esc(nombreCorto(s.nombre))}`).join(", ") : "Todos pagaron."}</p>
+        <h4>Para revisar (${alertas.length + (sinDia ? 1 : 0)})</h4>
+        ${alertas.length || sinDia ? `<ul class="alertas">${alertas.map((a) => `<li>${a}</li>`).join("")}${sinDia ? `<li>${sinDia} préstamo(s) activo(s) sin <b>Día de Pago Pactado</b>: se usa el día de entrega.</li>` : ""}</ul>` : `<p class="nota">Todo en orden.</p>`}`;
+      caja.querySelectorAll("a[data-p]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); irAPago(a.dataset.p); }));
+    });
+  } catch (e) { caja.innerHTML = `<div class="msg error">No pude leer el libro: ${esc(e.message)}</div>`; }
+}
+
+function irAPago(idPrestamo) {
+  mostrarVista("pago");
+  const op = listasActuales.prestamos.find((p) => p.startsWith(idPrestamo + " "));
+  if (op) { bPrestamo.poner(op); programarVistaPrevia(); }
+}
+
 /* ================= arranque ================= */
+let listasActuales = { prestamos: [], pagos: [], socios: [] };
+async function cargarListasCtx(ctx) {
+  const s = ctx.workbook.worksheets.getItem("LISTAS");
+  const r = Object.fromEntries(Object.entries(LISTAS).map(([k, d]) => { const x = s.getRange(d); x.load("values"); return [k, x]; }));
+  await ctx.sync();
+  const lim = (x) => x.values.map((f) => f[0]).filter((v) => v !== "" && v != null).map(String);
+  return { prestamos: lim(r.prestamos), pagos: lim(r.pagos), socios: lim(r.socios) };
+}
 async function refrescarListas() {
   const l = await cargarListas();
+  listasActuales = l;
   bPrestamo.opciones = l.prestamos; bPago.opciones = l.pagos; bSocio.opciones = l.socios;
   $("#nPend").textContent = l.pagos.length ? `${l.pagos.length} pendiente(s). El siguiente: ${l.pagos[0]}` : "No hay pagos pendientes.";
 }
 
+const PREPARAR = { prestamo: prepararPrestamo, ahorros: prepararAhorros, mov: prepararMov, caja: prepararIeg, resumen: prepararResumen };
+let libroListo = false;
 function mostrarVista(v) {
+  if (!document.getElementById("v-" + v)) v = "pago";
   document.querySelectorAll(".vista").forEach((x) => (x.hidden = x.id !== "v-" + v));
-  document.querySelectorAll(".pestanas button").forEach((b) => b.classList.toggle("activa", b.dataset.v === v));
+  document.querySelectorAll(".menu button").forEach((b) => b.classList.toggle("activa", b.dataset.v === v));
+  if (libroListo && PREPARAR[v]) PREPARAR[v]();
+}
+
+/* La hoja REGISTRO (y LISTAS) siguen siendo el motor de cálculo: se ocultan, no se borran. */
+async function ocultarHojasMotor() {
+  try {
+    await Excel.run(async (ctx) => {
+      const hojas = ["REGISTRO", "LISTAS"].map((n) => { const h = ctx.workbook.worksheets.getItemOrNullObject(n); h.load("isNullObject,visibility,name"); return h; });
+      const activa = ctx.workbook.worksheets.getActiveWorksheet(); activa.load("name");
+      await ctx.sync();
+      for (const h of hojas) {
+        if (h.isNullObject || h.visibility !== "Visible") continue;
+        if (activa.name === h.name) ctx.workbook.worksheets.getItem("PRESTAMOS").activate();
+        h.visibility = "Hidden";
+      }
+      await ctx.sync();
+    });
+  } catch (e) { /* si no se puede ocultar, no afecta el resto */ }
 }
 
 Office.onReady(async (info) => {
+  $("#version").textContent = "v" + VERSION;
   if (info.host !== Office.HostType.Excel) { $("#error").textContent = "Este complemento funciona en Excel."; $("#error").hidden = false; return; }
+  ocupado(false);
   bPrestamo = crearBuscador($("#bPrestamo"), { placeholder: "Escribe el cliente o el código…", alElegir: () => programarVistaPrevia() });
   bPago = crearBuscador($("#bPago"), { placeholder: "Escribe el ID o el cliente…", alElegir: () => vistaDistribucion() });
   bSocio = crearBuscador($("#bSocio"), { placeholder: "Escribe el nombre o el código…", alElegir: () => vistaSocio() });
+  bSocioMov = crearBuscador($("#bSocioMov"), { placeholder: "Escribe el nombre o el código…", alElegir: () => { delete $("#movDesc").dataset.editado; pintarMov(); } });
   ["#fecha", "#monto", "#detalle"].forEach((s) => $(s).addEventListener("input", () => { if (bPrestamo.valor) programarVistaPrevia(); }));
   $("#guardarPago").addEventListener("click", guardarPago);
   $("#nuevoPago").addEventListener("click", nuevoPago);
@@ -343,16 +892,47 @@ Office.onReady(async (info) => {
     if (op) { bPago.poner(op); vistaDistribucion(); }
   });
   $("#distribuir").addEventListener("click", distribuir);
-  document.querySelectorAll(".pestanas button").forEach((b) => b.addEventListener("click", () => mostrarVista(b.dataset.v)));
-  bloquear($("#guardarPago"), true); bloquear($("#distribuir"), true);
-  mostrarVista(new URLSearchParams(location.search).get("vista") || "pago");
+  // nuevo préstamo
+  ["#npCliente", "#npTasa", "#npDia"].forEach((s) => $(s).addEventListener("input", () => calcularPrestamo(false)));
+  ["#npMonto", "#npRet", "#npRetener"].forEach((s) => $(s).addEventListener("input", () => calcularPrestamo(true)));
+  $("#npRetener").addEventListener("change", () => calcularPrestamo(true));
+  $("#npFecha").addEventListener("change", () => { $("#npDia").value = Number($("#npFecha").value.slice(8, 10)) || ""; calcularPrestamo(false); });
+  $("#npRepartir").addEventListener("click", () => calcularPrestamo(true));
+  $("#npTodos").addEventListener("change", () => $("#npFondeo").classList.toggle("todos", $("#npTodos").checked));
+  $("#guardarNp").addEventListener("click", guardarPrestamo);
+  // ahorros
+  ["#ahFecha", "#ahBase", "#ahAdmin"].forEach((s) => $(s).addEventListener("input", pintarAhorros));
+  $("#todosAh").addEventListener("click", (e) => { e.preventDefault(); const cs = [...$("#ahTabla").querySelectorAll("input[type=checkbox]:not(:disabled)")]; const on = !cs.every((c) => c.checked); cs.forEach((c) => (c.checked = on)); pintarAhorros(); });
+  $("#guardarAh").addEventListener("click", guardarAhorros);
+  // movimientos
+  ["#movTipo", "#movFecha"].forEach((s) => $(s).addEventListener("change", () => { delete $("#movDesc").dataset.editado; pintarMov(); }));
+  $("#movMonto").addEventListener("input", pintarMov);
+  $("#movDesc").addEventListener("input", () => ($("#movDesc").dataset.editado = "1"));
+  $("#guardarMov").addEventListener("click", guardarMov);
+  document.querySelectorAll("input[name=movModo]").forEach((r) => r.addEventListener("change", () => { const lote = document.querySelector("input[name=movModo]:checked").value === "lote"; $("#movUno").hidden = lote; $("#movLote").hidden = !lote; }));
+  ["#loteMes", "#loteFecha"].forEach((s) => $(s).addEventListener("change", pintarLote));
+  $("#guardarLote").addEventListener("click", guardarLote);
+  // ingresos y egresos
+  document.querySelectorAll("input[name=iegTipo]").forEach((r) => r.addEventListener("change", pintarIeg));
+  ["#iegCat", "#iegFecha"].forEach((s) => $(s).addEventListener("change", pintarIeg));
+  ["#iegDesc", "#iegMonto"].forEach((s) => $(s).addEventListener("input", pintarIeg));
+  $("#guardarIeg").addEventListener("click", guardarIeg);
+  $("#actResumen").addEventListener("click", prepararResumen);
+
+  document.querySelectorAll(".menu button").forEach((b) => b.addEventListener("click", () => mostrarVista(b.dataset.v)));
+  ["#guardarPago", "#distribuir", "#guardarNp", "#guardarAh", "#guardarMov", "#guardarLote", "#guardarIeg"].forEach((s) => bloquear($(s), true));
+  const inicial = new URLSearchParams(location.search).get("vista") || "pago";
+  mostrarVista(inicial);
   try {
     await Excel.run(async (ctx) => { const s = ctx.workbook.worksheets.getItemOrNullObject(HOJA); s.load("isNullObject"); await ctx.sync(); if (s.isNullObject) throw new Error("sin hoja"); });
+    libroListo = true;
+    await ocultarHojasMotor();
     await refrescarListas();
     mensaje($("#msgPago"), "Elige un préstamo.", "info");
     mensaje($("#msgDist"), "Elige un pago pendiente.", "info");
+    mostrarVista(inicial);
   } catch (e) {
-    $("#error").textContent = "Abre el libro del balance (versión con la hoja REGISTRO) para usar estas herramientas.";
+    $("#error").textContent = "Abre el libro del balance (la versión con la hoja REGISTRO) para usar estas herramientas.";
     $("#error").hidden = false;
   }
 });

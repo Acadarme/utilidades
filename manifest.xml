@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>055a210f-8250-46cf-bf66-73dd8ad7bd76</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.1.0.0</Version>
   <ProviderName>Acadarme</ProviderName>
   <DefaultLocale>es-ES</DefaultLocale>
   <DisplayName DefaultValue="Utilidades"/>
@@ -36,13 +36,26 @@
           <FunctionFile resid="Url.Commands"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <CustomTab id="TabRegistro">
-              <Group id="GrpRegistro">
-                <Label resid="Grp.Label"/>
+              <Group id="GrpPrestamos">
+                <Label resid="GrpPrestamos.Label"/>
                 <Icon>
                   <bt:Image size="16" resid="Img.App.16"/>
                   <bt:Image size="32" resid="Img.App.32"/>
                   <bt:Image size="80" resid="Img.App.80"/>
                 </Icon>
+                <Control xsi:type="Button" id="BtnPrestamo">
+                  <Label resid="BtnPrestamo.Label"/>
+                  <Supertip><Title resid="BtnPrestamo.Label"/><Description resid="BtnPrestamo.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Prest.16"/>
+                    <bt:Image size="32" resid="Img.Prest.32"/>
+                    <bt:Image size="80" resid="Img.Prest.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Prest"/>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="BtnPago">
                   <Label resid="BtnPago.Label"/>
                   <Supertip><Title resid="BtnPago.Label"/><Description resid="BtnPago.Tip"/></Supertip>
@@ -57,8 +70,8 @@
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="BtnDistribuir">
-                  <Label resid="BtnDist.Label"/>
-                  <Supertip><Title resid="BtnDist.Label"/><Description resid="BtnDist.Tip"/></Supertip>
+                  <Label resid="BtnDistribuir.Label"/>
+                  <Supertip><Title resid="BtnDistribuir.Label"/><Description resid="BtnDistribuir.Tip"/></Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Img.Dist.16"/>
                     <bt:Image size="32" resid="Img.Dist.32"/>
@@ -67,6 +80,40 @@
                   <Action xsi:type="ShowTaskpane">
                     <TaskpaneId>PanelRegistro</TaskpaneId>
                     <SourceLocation resid="Url.Dist"/>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="GrpSocios">
+                <Label resid="GrpSocios.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Img.App.16"/>
+                  <bt:Image size="32" resid="Img.App.32"/>
+                  <bt:Image size="80" resid="Img.App.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="BtnAhorros">
+                  <Label resid="BtnAhorros.Label"/>
+                  <Supertip><Title resid="BtnAhorros.Label"/><Description resid="BtnAhorros.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Ahorro.16"/>
+                    <bt:Image size="32" resid="Img.Ahorro.32"/>
+                    <bt:Image size="80" resid="Img.Ahorro.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Ahorro"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="BtnMov">
+                  <Label resid="BtnMov.Label"/>
+                  <Supertip><Title resid="BtnMov.Label"/><Description resid="BtnMov.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Mov.16"/>
+                    <bt:Image size="32" resid="Img.Mov.32"/>
+                    <bt:Image size="80" resid="Img.Mov.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Mov"/>
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="BtnSocio">
@@ -83,6 +130,40 @@
                   </Action>
                 </Control>
               </Group>
+              <Group id="GrpGeneral">
+                <Label resid="GrpGeneral.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Img.App.16"/>
+                  <bt:Image size="32" resid="Img.App.32"/>
+                  <bt:Image size="80" resid="Img.App.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="BtnCaja">
+                  <Label resid="BtnCaja.Label"/>
+                  <Supertip><Title resid="BtnCaja.Label"/><Description resid="BtnCaja.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Caja.16"/>
+                    <bt:Image size="32" resid="Img.Caja.32"/>
+                    <bt:Image size="80" resid="Img.Caja.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Caja"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="BtnResumen">
+                  <Label resid="BtnResumen.Label"/>
+                  <Supertip><Title resid="BtnResumen.Label"/><Description resid="BtnResumen.Tip"/></Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Img.Resumen.16"/>
+                    <bt:Image size="32" resid="Img.Resumen.32"/>
+                    <bt:Image size="80" resid="Img.Resumen.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>PanelRegistro</TaskpaneId>
+                    <SourceLocation resid="Url.Resumen"/>
+                  </Action>
+                </Control>
+              </Group>
               <Label resid="Tab.Label"/>
             </CustomTab>
           </ExtensionPoint>
@@ -94,36 +175,68 @@
         <bt:Image id="Img.App.16" DefaultValue="https://acadarme.github.io/utilidades/assets/app-16.png"/>
         <bt:Image id="Img.App.32" DefaultValue="https://acadarme.github.io/utilidades/assets/app-32.png"/>
         <bt:Image id="Img.App.80" DefaultValue="https://acadarme.github.io/utilidades/assets/app-80.png"/>
+        <bt:Image id="Img.Prest.16" DefaultValue="https://acadarme.github.io/utilidades/assets/prestamo-16.png"/>
+        <bt:Image id="Img.Prest.32" DefaultValue="https://acadarme.github.io/utilidades/assets/prestamo-32.png"/>
+        <bt:Image id="Img.Prest.80" DefaultValue="https://acadarme.github.io/utilidades/assets/prestamo-80.png"/>
         <bt:Image id="Img.Pago.16" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-16.png"/>
         <bt:Image id="Img.Pago.32" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-32.png"/>
         <bt:Image id="Img.Pago.80" DefaultValue="https://acadarme.github.io/utilidades/assets/pago-80.png"/>
         <bt:Image id="Img.Dist.16" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-16.png"/>
         <bt:Image id="Img.Dist.32" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-32.png"/>
         <bt:Image id="Img.Dist.80" DefaultValue="https://acadarme.github.io/utilidades/assets/distribuir-80.png"/>
+        <bt:Image id="Img.Ahorro.16" DefaultValue="https://acadarme.github.io/utilidades/assets/ahorro-16.png"/>
+        <bt:Image id="Img.Ahorro.32" DefaultValue="https://acadarme.github.io/utilidades/assets/ahorro-32.png"/>
+        <bt:Image id="Img.Ahorro.80" DefaultValue="https://acadarme.github.io/utilidades/assets/ahorro-80.png"/>
+        <bt:Image id="Img.Mov.16" DefaultValue="https://acadarme.github.io/utilidades/assets/movimiento-16.png"/>
+        <bt:Image id="Img.Mov.32" DefaultValue="https://acadarme.github.io/utilidades/assets/movimiento-32.png"/>
+        <bt:Image id="Img.Mov.80" DefaultValue="https://acadarme.github.io/utilidades/assets/movimiento-80.png"/>
         <bt:Image id="Img.Socio.16" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-16.png"/>
         <bt:Image id="Img.Socio.32" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-32.png"/>
         <bt:Image id="Img.Socio.80" DefaultValue="https://acadarme.github.io/utilidades/assets/socio-80.png"/>
+        <bt:Image id="Img.Caja.16" DefaultValue="https://acadarme.github.io/utilidades/assets/caja-16.png"/>
+        <bt:Image id="Img.Caja.32" DefaultValue="https://acadarme.github.io/utilidades/assets/caja-32.png"/>
+        <bt:Image id="Img.Caja.80" DefaultValue="https://acadarme.github.io/utilidades/assets/caja-80.png"/>
+        <bt:Image id="Img.Resumen.16" DefaultValue="https://acadarme.github.io/utilidades/assets/resumen-16.png"/>
+        <bt:Image id="Img.Resumen.32" DefaultValue="https://acadarme.github.io/utilidades/assets/resumen-32.png"/>
+        <bt:Image id="Img.Resumen.80" DefaultValue="https://acadarme.github.io/utilidades/assets/resumen-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="Url.Inicio" DefaultValue="https://acadarme.github.io/utilidades/"/>
         <bt:Url id="Url.Commands" DefaultValue="https://acadarme.github.io/utilidades/commands.html"/>
+        <bt:Url id="Url.Prest" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=prestamo"/>
         <bt:Url id="Url.Pago" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=pago"/>
         <bt:Url id="Url.Dist" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=distribuir"/>
+        <bt:Url id="Url.Ahorro" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=ahorros"/>
+        <bt:Url id="Url.Mov" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=mov"/>
         <bt:Url id="Url.Socio" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=socio"/>
+        <bt:Url id="Url.Caja" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=caja"/>
+        <bt:Url id="Url.Resumen" DefaultValue="https://acadarme.github.io/utilidades/taskpane.html?vista=resumen"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="Utilidades instaladas"/>
         <bt:String id="Tab.Label" DefaultValue="Registro"/>
-        <bt:String id="Grp.Label" DefaultValue="Operaciones"/>
+        <bt:String id="GrpPrestamos.Label" DefaultValue="Préstamos"/>
+        <bt:String id="GrpSocios.Label" DefaultValue="Socios"/>
+        <bt:String id="GrpGeneral.Label" DefaultValue="General"/>
+        <bt:String id="BtnPrestamo.Label" DefaultValue="Nuevo préstamo"/>
         <bt:String id="BtnPago.Label" DefaultValue="Registrar pago"/>
-        <bt:String id="BtnDist.Label" DefaultValue="Distribuir pago"/>
+        <bt:String id="BtnDistribuir.Label" DefaultValue="Distribuir pago"/>
+        <bt:String id="BtnAhorros.Label" DefaultValue="Ahorros del mes"/>
+        <bt:String id="BtnMov.Label" DefaultValue="Movimiento de socio"/>
         <bt:String id="BtnSocio.Label" DefaultValue="Consultar socio"/>
+        <bt:String id="BtnCaja.Label" DefaultValue="Ingreso / Egreso"/>
+        <bt:String id="BtnResumen.Label" DefaultValue="Resumen"/>
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GetStarted.Description" DefaultValue="Abre la pestaña Registro para usar los formularios."/>
+        <bt:String id="BtnPrestamo.Tip" DefaultValue="Registra un préstamo: lo crea en PRESTAMOS, guarda la retención en ingresos y reparte el fondeo entre los socios."/>
         <bt:String id="BtnPago.Tip" DefaultValue="Registra el pago de una cuota: calcula intereses, mora y saldo, y guarda las filas en PAGOS_PRESTAMOS."/>
-        <bt:String id="BtnDist.Tip" DefaultValue="Reparte un pago entre los socios: intereses y capital, directo en sus tablas."/>
+        <bt:String id="BtnDistribuir.Tip" DefaultValue="Reparte un pago entre los socios: intereses y capital, directo en sus tablas."/>
+        <bt:String id="BtnAhorros.Tip" DefaultValue="Registra las cuotas de ahorro del mes de todos los socios, con multas, en un solo paso."/>
+        <bt:String id="BtnMov.Tip" DefaultValue="Retiros, aportes extra y ajustes de un socio, con control de saldos; incluye el lote mensual de retiro de intereses."/>
         <bt:String id="BtnSocio.Tip" DefaultValue="Muestra los saldos de un socio y su participación en cada préstamo."/>
+        <bt:String id="BtnCaja.Tip" DefaultValue="Registra un ingreso o un gasto general de la asociación."/>
+        <bt:String id="BtnResumen.Tip" DefaultValue="Estado general: préstamos activos, pagos sin distribuir, atrasos, cuotas pendientes y datos por revisar."/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
