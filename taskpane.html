@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Utilidades</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <link rel="stylesheet" href="styles.css?v=1.1.0">
+  <link rel="stylesheet" href="styles.css?v=1.2.0">
 </head>
 <body>
   <nav class="menu">
@@ -20,6 +20,23 @@
   </nav>
   <div id="error" class="msg error" hidden></div>
   <div id="ocupado" class="ocupado" hidden><div class="rueda"></div><span id="ocupadoTxt">Trabajando…</span></div>
+
+  <!-- Preparar el libro -->
+  <section id="v-preparar" class="vista" hidden>
+    <div class="tarjeta">
+      <h3>Este libro necesita prepararse</h3>
+      <p>Los formularios usan unas columnas y dos hojas internas que este archivo todavía no tiene. Se hace una sola vez:</p>
+      <ul class="alertas">
+        <li>Columnas de mora y de estado en PAGOS_PRESTAMOS y «Día de Pago Pactado» en PRESTAMOS.</li>
+        <li>Fórmulas revisadas en las tablas (mora, devoluciones de capital, saldos).</li>
+        <li>Hojas ocultas REGISTRO y LISTAS, que hacen los cálculos.</li>
+      </ul>
+      <p class="nota">Tus registros no se modifican. La mora solo se cobra desde el próximo pago. Recomendado: guarda antes una copia del archivo (o usa el historial de versiones de OneDrive si algo sale mal).</p>
+      <p id="prepFaltan" class="nota"></p>
+    </div>
+    <div id="msgPrep" class="msg" hidden></div>
+    <div class="botones"><button id="prepararLibro" class="primario">Preparar este libro</button></div>
+  </section>
 
   <!-- 1. Registrar pago -->
   <section id="v-pago" class="vista">
@@ -203,6 +220,6 @@
 
   <footer class="pie">Utilidades <span id="version"></span></footer>
 
-  <script src="app.js?v=1.1.0"></script>
+  <script src="app.js?v=1.2.0"></script>
 </body>
 </html>

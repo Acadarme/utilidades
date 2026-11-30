@@ -2,7 +2,7 @@
    Usa la hoja REGISTRO del libro como motor de cálculo: escribe las entradas en sus celdas
    amarillas, lee los resultados y escribe las filas directamente en las tablas. */
 "use strict";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const HOJA = "REGISTRO";
 const C = {
@@ -875,6 +875,174 @@ async function ocultarHojasMotor() {
   } catch (e) { /* si no se puede ocultar, no afecta el resto */ }
 }
 
+
+/* ================= preparar un libro que aún no tiene la estructura ================= */
+const TABLAS_BASE = ["TablaSocios", "TablaAhorros", "TablaPrestamos", "TablaParticipacionPrestamos", "TablaPagosPrestamos", "TablaDistribucionIntereses", "TablaDevolucionCapital", "TablaCapitalMov", "TablaIngresosEgresosGral"];
+const COLS_CLAVE = { TablaPagosPrestamos: ["Fecha de Vencimiento", "Días de Mora", "Interés por Mora (ASAI)", "Estado Distribución"], TablaPrestamos: ["Día de Pago Pactado"] };
+let vistaInicial = "pago";
+
+async function diagnosticar() {
+  return Excel.run(async (ctx) => {
+    const tablas = TABLAS_BASE.map((n) => { const t = ctx.workbook.tables.getItemOrNullObject(n); t.load("isNullObject"); return [n, t]; });
+    const hojas = ["REGISTRO", "LISTAS"].map((n) => { const h = ctx.workbook.worksheets.getItemOrNullObject(n); h.load("isNullObject"); return [n, h]; });
+    await ctx.sync();
+    const faltanTablas = tablas.filter(([, t]) => t.isNullObject).map(([n]) => n);
+    if (faltanTablas.length) return { esBalance: false, faltanTablas };
+    const enc = Object.keys(COLS_CLAVE).map((n) => { const r = ctx.workbook.tables.getItem(n).getHeaderRowRange(); r.load("values"); return [n, r]; });
+    await ctx.sync();
+    const faltan = [];
+    hojas.forEach(([n, h]) => { if (h.isNullObject) faltan.push(`hoja interna ${n}`); });
+    enc.forEach(([n, r]) => COLS_CLAVE[n].forEach((c) => { if (!r.values[0].map((x) => String(x).trim()).includes(c)) faltan.push(`columna «${c}»`); }));
+    return { esBalance: true, listo: faltan.length === 0, faltan };
+  });
+}
+
+async function revisarLibro() {
+  let d;
+  try { d = await diagnosticar(); }
+  catch (e) { $("#error").textContent = "No pude leer el libro: " + e.message; $("#error").hidden = false; return; }
+  if (!d.esBalance) {
+    $("#error").textContent = "Este libro no parece ser el balance: no encuentro las tablas " + d.faltanTablas.join(", ") + ".";
+    $("#error").hidden = false; document.querySelector(".menu").hidden = true;
+    document.querySelectorAll(".vista").forEach((x) => (x.hidden = true));
+    return;
+  }
+  if (!d.listo) {
+    document.querySelector(".menu").hidden = true;
+    document.querySelectorAll(".vista").forEach((x) => (x.hidden = x.id !== "v-preparar"));
+    $("#prepFaltan").textContent = "Falta: " + d.faltan.join(", ") + ".";
+    return;
+  }
+  document.querySelector(".menu").hidden = false; $("#v-preparar").hidden = true;
+  libroListo = true;
+  await ocultarHojasMotor();
+  await refrescarListas();
+  mensaje($("#msgPago"), "Elige un préstamo.", "info");
+  mensaje($("#msgDist"), "Elige un pago pendiente.", "info");
+  mostrarVista(vistaInicial);
+}
+
+function cargarMotor() {
+  if (window.MOTOR) return Promise.resolve();
+  return new Promise((ok, mal) => {
+    const sc = document.createElement("script"); sc.src = "motor.js?v=" + VERSION;
+    sc.onload = ok; sc.onerror = () => mal(new Error("no pude descargar la estructura (¿hay internet?)"));
+    document.head.appendChild(sc);
+  });
+}
+
+async function escribirHoja(ctx, h, nombre, rango, celdas) {
+  // por bloques de 20 filas; si un bloque falla, celda por celda para decir cuál
+  const { r1, c1 } = (() => { const m = rango.match(/^([A-Z]+)(\d+)/); return { r1: +m[2], c1: m[1] }; })();
+  const ancho = celdas[0].length;
+  for (let i = 0; i < celdas.length; i += 20) {
+    const bloque = celdas.slice(i, i + 20);
+    try {
+      h.getRange(`${c1}${r1 + i}:${colLetra(ancho - 1)}${r1 + i + bloque.length - 1}`).formulas = bloque;
+      await ctx.sync();
+    } catch (e) {
+      for (let k = 0; k < bloque.length; k++) for (let j = 0; j < ancho; j++) {
+        if (bloque[k][j] === "") continue;
+        try { h.getRange(`${colLetra(j)}${r1 + i + k}`).formulas = [[bloque[k][j]]]; await ctx.sync(); }
+        catch (e2) { throw new Error(`no aceptó la fórmula de ${nombre}!${colLetra(j)}${r1 + i + k}: ${e2.message}`); }
+      }
+    }
+  }
+}
+
+async function prepararLibro() {
+  const msg = $("#msgPrep");
+  ocupado(true, "Descargando la estructura…");
+  let paso = "";
+  try {
+    await cargarMotor();
+    const M = window.MOTOR;
+    await Excel.run(async (ctx) => {
+      const wb = ctx.workbook;
+      // cálculo manual mientras se escriben las fórmulas (si la versión de Excel lo permite)
+      let modo = null;
+      try { wb.application.load("calculationMode"); await ctx.sync(); modo = wb.application.calculationMode; wb.application.calculationMode = "Manual"; await ctx.sync(); } catch (e) { modo = null; }
+      // 1. hojas internas (vacías por ahora)
+      paso = "creando las hojas internas";
+      const hojas = {};
+      for (const n of Object.keys(M.hojas)) { const h = wb.worksheets.getItemOrNullObject(n); h.load("isNullObject"); hojas[n] = h; }
+      await ctx.sync();
+      for (const n of Object.keys(hojas)) if (hojas[n].isNullObject) hojas[n] = wb.worksheets.add(n);
+      await ctx.sync();
+      // 2. CONFIG: tipo «Retiro de Ahorros de Socio» y Mora_Desde_ID
+      paso = "ajustando CONFIG";
+      const cfg = wb.worksheets.getItem("CONFIG");
+      const tipos = cfg.getRange("A3:A30"); tipos.load("values");
+      const k8 = cfg.getRange("J8:K8"); k8.load("values");
+      const pagosCuerpo = wb.tables.getItem("TablaPagosPrestamos").getDataBodyRange(); pagosCuerpo.load("values");
+      await ctx.sync();
+      const lista = tipos.values.map((f) => String(f[0] ?? "").trim());
+      let nTipos = lista.findIndex((x) => x === ""); if (nTipos < 0) nTipos = lista.length;
+      if (!lista.slice(0, nTipos).includes("Retiro de Ahorros de Socio")) {
+        cfg.getRange(`A${3 + nTipos}`).values = [["Retiro de Ahorros de Socio"]]; nTipos++;
+        const ref = `=CONFIG!$A$3:$A$${2 + nTipos}`;
+        const nm = wb.names.getItemOrNullObject("Lista_TiposMovCapital"); nm.load("isNullObject"); await ctx.sync();
+        if (nm.isNullObject) wb.names.add("Lista_TiposMovCapital", ref);
+        else { try { nm.formula = ref; await ctx.sync(); } catch (e) { nm.delete(); wb.names.add("Lista_TiposMovCapital", ref); } }
+      }
+      if (vacio(k8.values[0][1])) {
+        // último ID con datos (las filas vacías de la tabla ya traen el ID escrito)
+        const max = pagosCuerpo.values.reduce((a, f) => (typeof f[0] === "number" && !vacio(f[1]) && f[0] > a ? f[0] : a), 0);
+        cfg.getRange("J8:K8").values = [["Mora desde ID (transacción)", max + 1]];
+      }
+      await ctx.sync();
+      // 3. nombres
+      paso = "creando los nombres";
+      for (const [n, f] of Object.entries(M.nombres)) {
+        const nm = wb.names.getItemOrNullObject(n); nm.load("isNullObject"); await ctx.sync();
+        if (nm.isNullObject) wb.names.add(n, f);
+      }
+      await ctx.sync();
+      // 4. columnas nuevas en las tablas
+      paso = "agregando columnas";
+      const encs = {};
+      for (const t of [...new Set(M.tablas.filter((x) => x.nueva).map((x) => x.tabla))]) { const r = wb.tables.getItem(t).getHeaderRowRange(); r.load("values"); encs[t] = r; }
+      await ctx.sync();
+      for (const x of M.tablas.filter((y) => y.nueva)) {
+        if (!encs[x.tabla].values[0].map((v) => String(v).trim()).includes(x.col)) wb.tables.getItem(x.tabla).columns.add(null, null, x.col);
+      }
+      await ctx.sync();
+      for (const [t, cols] of Object.entries(M.formatos)) for (const [c, f] of Object.entries(cols)) {
+        const r = wb.tables.getItem(t).columns.getItem(c).getDataBodyRange(); r.load("rowCount"); await ctx.sync();
+        r.numberFormat = Array.from({ length: r.rowCount }, () => [f]);
+      }
+      await ctx.sync();
+      // 5. hojas internas con sus fórmulas
+      for (const [n, d] of Object.entries(M.hojas)) {
+        paso = `escribiendo la hoja ${n}`; ocupado(true, `Preparando la hoja ${n}…`);
+        await escribirHoja(ctx, wb.worksheets.getItem(n), n, d.rango, d.celdas);
+      }
+      // 6. fórmulas de las columnas calculadas (versión revisada: mora, devoluciones, saldos)
+      const conF = M.tablas.filter((x) => x.formula);
+      for (let i = 0; i < conF.length; i++) {
+        const x = conF[i]; paso = `actualizando la columna «${x.col}» de ${x.tabla}`;
+        ocupado(true, `Actualizando fórmulas (${i + 1} de ${conF.length})…`);
+        const r = wb.tables.getItem(x.tabla).columns.getItem(x.col).getDataBodyRange(); r.load("rowCount"); await ctx.sync();
+        r.formulas = Array.from({ length: r.rowCount }, () => [x.formula]);
+        await ctx.sync();
+      }
+      // 7. ID del pago a distribuir
+      paso = "enlazando la distribución";
+      wb.worksheets.getItem("PARTICIPACION_PRESTAMOS").getRange("T1").formulas = [[M.participacionT1]];
+      await ctx.sync();
+      ocupado(true, "Recalculando…");
+      if (modo) { try { wb.application.calculationMode = modo; await ctx.sync(); } catch (e) { /* sigue */ } }
+      try { wb.application.calculate("Full"); await ctx.sync(); } catch (e) { await recalcular(ctx); }
+    });
+    ocupado(false);
+    mensaje(msg, "Libro preparado ✓", "ok");
+    await revisarLibro();
+  } catch (e) {
+    try { await Excel.run(async (ctx) => { ctx.workbook.application.calculationMode = "Automatic"; await ctx.sync(); }); } catch (e2) { /* sin soporte */ }
+    mensaje(msg, `No se completó (${paso}): ${e.message}. Si quedó a medias, cierra el libro sin guardar o recupera la versión anterior y vuelve a intentarlo.`, "error");
+  } finally { ocupado(false); }
+}
+
 Office.onReady(async (info) => {
   $("#version").textContent = "v" + VERSION;
   if (info.host !== Office.HostType.Excel) { $("#error").textContent = "Este complemento funciona en Excel."; $("#error").hidden = false; return; }
@@ -922,17 +1090,8 @@ Office.onReady(async (info) => {
   document.querySelectorAll(".menu button").forEach((b) => b.addEventListener("click", () => mostrarVista(b.dataset.v)));
   ["#guardarPago", "#distribuir", "#guardarNp", "#guardarAh", "#guardarMov", "#guardarLote", "#guardarIeg"].forEach((s) => bloquear($(s), true));
   const inicial = new URLSearchParams(location.search).get("vista") || "pago";
+  vistaInicial = inicial;
   mostrarVista(inicial);
-  try {
-    await Excel.run(async (ctx) => { const s = ctx.workbook.worksheets.getItemOrNullObject(HOJA); s.load("isNullObject"); await ctx.sync(); if (s.isNullObject) throw new Error("sin hoja"); });
-    libroListo = true;
-    await ocultarHojasMotor();
-    await refrescarListas();
-    mensaje($("#msgPago"), "Elige un préstamo.", "info");
-    mensaje($("#msgDist"), "Elige un pago pendiente.", "info");
-    mostrarVista(inicial);
-  } catch (e) {
-    $("#error").textContent = "Abre el libro del balance (la versión con la hoja REGISTRO) para usar estas herramientas.";
-    $("#error").hidden = false;
-  }
+  $("#prepararLibro").addEventListener("click", prepararLibro);
+  await revisarLibro();
 });
