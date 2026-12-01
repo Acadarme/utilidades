@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda de IngTools</title>
+<style>
+:root{color-scheme:light dark}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:860px;margin:0 auto;padding:24px 18px 80px;line-height:1.5;color:#1a1a1a;background:#fff}
+@media(prefers-color-scheme:dark){body{color:#e6e6e6;background:#15171a}a{color:#6ca6ff}}
+h1{font-size:1.6rem}
+h2{font-size:1.15rem;margin-top:2em;border-bottom:1px solid #ccc;padding-bottom:.2em;scroll-margin-top:12px}
+@media(prefers-color-scheme:dark){h2{border-color:#333}}
+pre{white-space:pre-wrap;font-family:inherit;background:#f6f7f9;padding:12px 14px;border-radius:8px;overflow:auto}
+@media(prefers-color-scheme:dark){pre{background:#1d2024}}
+.idx{columns:2;font-size:.92rem}
+.idx a{display:block}
+</style></head><body>
+<h1>Ayuda de IngTools</h1>
+<p>Complemento para Autodesk® Civil 3D®. Esta página describe cada comando. En Civil 3D, pulsa <b>F1</b> sobre un botón de la cinta de IngTools para abrir la ayuda de ese comando. Escribe <b>ITOOLS</b> para ver la lista completa.</p>
+<h2 id="indice">Índice de comandos</h2><div class="idx">
+<a href="#TRANSFCOORD">1. Comando: TRANSFCOORD o TFC (Cambio de Sistema de Coordenadas)</a>
+<a href="#TC_PUNTO">2. Comando: TC_PUNTO o TCP (Verificar Puntos Antes de Aplicar)</a>
+<a href="#TC_ARCHIVO">3. Comando: TC_ARCHIVO o TCA (Transformar un Archivo de Puntos)</a>
+<a href="#COORDBLOQUES">4. Comando: COORDBLOQUES o CBL (Coordenadas de Bloques)</a>
+<a href="#ROTULOPLANOS">5. Comando: ROTULOPLANOS o RTP (Datos del Rótulo)</a>
+<a href="#RENUMERAPRES">6. Comando: RENUMERAPRES o RNP (Numerar Presentaciones)</a>
+<a href="#BLOQUEAVENTANAS">7. Comando: BLOQUEAVENTANAS o BQV (Bloquear Ventanas Gráficas)</a>
+<a href="#AJUSTAVENTANAS">8. Comando: AJUSTAVENTANAS o AJV (Ajustar Ventanas de los Planos)</a>
+<a href="#GRILLAPLANOS">9. Comando: GRILLAPLANOS o GRL (Grilla de Coordenadas en el Modelo)</a>
+<a href="#ITOOLSCINTA">10. Comando: ITOOLSCINTA (Pestaña de la Cinta)</a>
+<a href="#ITOOLSLICENCIA">11. Comando: ITOOLSLICENCIA o ITL (Licencia del Equipo)</a>
+<a href="#ETIQUETAAREA">12. Comando: ETIQUETAAREA o ETA (Etiquetar Área)</a>
+<a href="#DIVIDEFIGURA">13. Comando: DIVIDEFIGURA o DFG (Dividir Figura)</a>
+<a href="#CONTORNOEXT">14. Comando: CONTORNOEXT o BCB (Crear Contorno Booleano)</a>
+<a href="#ADDVERT">15. Comando: ADDVERT o ADV (Añadir Vértices)</a>
+<a href="#SOMBREACOLOR">16. Comando: SOMBREACOLOR o SHA (Sombreado Aleatorio)</a>
+<a href="#BLOQUESLINEA">17. Comando: BLOQUESLINEA o FDC (Bloques sobre Líneas)</a>
+<a href="#RAMALMAX">18. Comando: RAMALMAX o RMX (Camino Más Largo de una Red de Ramales)</a>
+<a href="#SELCONTORNO">19. Comando: SELCONTORNO o SLC (Seleccionar y Filtrar)</a>
+<a href="#GRUPOSPUNTOS">20. Comando: GRUPOSPUNTOS o GPG (Generar Grupos por Descripción)</a>
+<a href="#BREAKLINES">21. Comando: BREAKLINES o BKL (Generador Interactivo de Breaklines)</a>
+<a href="#AJUSTAPOL3D">22. Comando: AJUSTAPOL3D o AJBKL (Ajustar Líneas de Quiebre)</a>
+<a href="#ANCHO">23. Comandos: ANCHO, ANCHOIR, ANCHOEXPORTAR y ANCHOBORRAR</a>
+<a href="#DIVBORDES">24. Comando: DIVBORDES o DVB (División del Ancho entre Dos Bordes)</a>
+<a href="#OFFSET3D">25. Comando: OFFSET3D o D3D (Desfase 3D con Control de Cota)</a>
+<a href="#PERFILPOL">26. Comando: PERFILPOL o PFP (Perfil desde Polilínea)</a>
+<a href="#COPIAPV">27. Comando: COPIAPV o CPV (Copia de un Perfil a sus Particiones)</a>
+<a href="#ELEVSECCIONES">28. Comando: ELEVSECCIONES o EVS (Elevaciones de Vistas de Sección)</a>
+<a href="#MODULAPAV">29. Comando: MODULAPAV o MPV (Modulación de Vías y Franjas)</a>
+<a href="#MODULAFRANJA">30. Comando: MODULAFRANJA o MFR (Losas entre Dos Bordes)</a>
+<a href="#MODULACRUCE">31. Comando: MODULACRUCE o MCR (Modulación de Intersecciones)</a>
+<a href="#DIVIDELOSA">32. Comando: DIVIDELOSA o DVL (Dividir Losas)</a>
+<a href="#UNIRLOSA">33. Comando: UNIRLOSA o UNL (Unir Losas)</a>
+<a href="#AGREGALOSA">34. Comando: AGREGALOSA o AGL (Losas Dibujadas a Mano)</a>
+<a href="#ACTUALIZALOSA">35. Comando: ACTUALIZALOSA o ACL (Losas Editadas)</a>
+<a href="#ELIMINALOSA">36. Comandos: ELIMINALOSA (ELL) y RENUMERALOSAS (RNL)</a>
+<a href="#DESCRIBELOSA">37. Comando: DESCRIBELOSA o DSL (Descripción)</a>
+<a href="#EXPORTALOSAS">38. Comando: EXPORTALOSAS o EXL (Cartera de Losas)</a>
+</div>
+<span id="TRANSFCOORD"></span><span id="TFC"></span><h2>1. Comando: TRANSFCOORD o TFC (Cambio de Sistema de Coordenadas)</h2><pre>*   ¿Qué hace?
+    Pasa el dibujo completo de un sistema de coordenadas a otro (por
+    ejemplo, de MAGNA-SIRGAS Oeste a CTM12) sin mover objeto por
+    objeto ni reencuadrar los planos. Con un archivo de puntos de
+    control calcula la transformación por mínimos cuadrados (escala,
+    rotación y desplazamiento) y la aplica a TODO el espacio modelo.
+    Las cotas (Z) nunca se modifican.
+
+    Qué le pasa a cada cosa:
+    - Planta (alineaciones, superficies, puntos, corredores,
+      polilíneas, textos, bloques...): se transforma con escala,
+      rotación y desplazamiento.
+    - Etiquetas de Civil 3D de la planta (desfase de P.K., segmento
+      de alineación, superficie...): no se transforman, porque Civil
+      3D las lleva con su objeto (transformarlas además las corría
+      dos veces). Al terminar se revisan: las desplazadas a mano
+      quedan en la coordenada nueva de donde estaban; las que no
+      siguieron a ningún objeto movido (notas, punto fijo) se
+      transforman. Una etiqueta de un alineamiento que sí se movió
+      nunca se transforma: si no lo siguió, se lista en el reporte.
+      Las de desfase de P.K. se anclan en la coordenada nueva de su
+      anclaje y su abscisa se recalcula: con escala, Civil 3D las
+      dejaría con la abscisa vieja, en otro sitio del alineamiento.
+      El reporte trae el detalle de cada etiqueta.
+    - Escala y abscisas: en modo Completa la planta se escala. Al
+      pasar a CTM12 lejos de su meridiano central el factor puede
+      ser de 2.400 ppm: un alineamiento de 1.600 m queda de unos
+      1.604 m y sus abscisas crecen en la misma proporción. Si las
+      abscisas deben conservar su valor, usa el modo Rigida (sin
+      escala), aceptando residuos mayores en los puntos de control.
+    - Latitud y longitud en tablas y etiquetas: Civil 3D las calcula
+      con la zona de coordenadas del dibujo. Después de transformar,
+      asigna la zona nueva (Configuración del dibujo, Unidades y
+      zona); si no, mostrarán valores sin sentido.
+    - Tablas de Civil 3D (de puntos, parcelas, alineamientos...): se
+      mueven a la coordenada nueva de su esquina superior izquierda,
+      sin escala (su tamaño lo da su estilo). Civil 3D no deja
+      girarlas; un giro de décimas de grado no se nota. Si la tabla
+      muestra coordenadas, crece al tener números más largos; la
+      ventana del cuadro (la que muestra solo la tabla) se agranda
+      lo que falte, con la misma escala y el mismo margen, sin mover
+      lo demás en el papel. Las ventanas de planta nunca se tocan.
+      Si haría falta agrandarla más de un 25 %, o la ventana no es
+      rectangular, no se toca y el reporte lo avisa.
+    - Vistas de perfil, de sección y de masa-distancia: se TRASLADAN
+      sin escala ni rotación, para que no queden a miles de metros de
+      la planta. Se mueven con todo lo que tienen: perfiles, rasantes,
+      bandas (guitarras), etiquetas y tuberías proyectadas, y lo que
+      hayas dibujado dentro (polilíneas, textos, cuadros). Las vistas
+      de perfil se trasladan directamente y las de sección por su
+      punto de inserción, que es la vía de Civil 3D para moverlas, de
+      modo que reubique con ellas sus guitarras. Los planos (hojas) y
+      lo que no admita ese método se mueven con el comando DESPLAZA
+      (MOVE): ejecuta TRANSFCOORD desde el espacio modelo, porque
+      desde una presentación DESPLAZA no alcanza los objetos del
+      modelo y se usa un método de respaldo.
+    - Grupos de etiquetas de Civil 3D (abscisas del alineamiento,
+      etiquetas de curvas de nivel...): no se pueden transformar; se
+      recalculan solos con su objeto.
+    - Guitarras (bandas) de las vistas, etiquetas y secciones: se
+      mueven con su vista, pero Civil 3D las sigue DIBUJANDO donde
+      estaban hasta que algo le obliga a rehacerlas. Su posición ya
+      es la correcta; lo que se ve en el sitio viejo es el dibujo
+      anterior. Ver &quot;Guitarras que se siguen viendo donde estaban&quot;,
+      más abajo.
+    - Viewports de las presentaciones: los de planta se ajustan para
+      que sigan mostrando lo mismo, con la misma escala; los de
+      perfil/sección se trasladan igual que sus vistas.
+    - Vistas guardadas (comando VISTA), SCP guardados y la vista en
+      pantalla también se ajustan.
+    - XREF: si el dibujo tiene XREF, el comando pregunta si
+      transformarlas (Enter = No). Responde Sí SOLO si sus dibujos
+      fuente no se van a transformar; si también se transforman, las
+      XREF quedarían movidas dos veces.
+    - Vistas 3D (viewports que no miran en planta): no se modifican.
+    - Bloques: se transforman como el resto de la planta (su punto
+      de inserción queda en la coordenada nueva y giran con el
+      sistema). El comando verifica cada bloque: si un atributo se
+      quedó atrás lo lleva a su lugar.
+    - Secciones: todas las vistas de un mismo grupo de secciones
+      forman UNA sola zona y se mueven juntas con el mismo
+      desplazamiento, junto con sus planos (hojas AECC_SHEET).
+      Nota: Civil 3D guarda el punto donde se creó cada grupo de
+      secciones y no permite cambiarlo; si usas &quot;Actualizar diseño
+      del grupo&quot;, las vistas vuelven a ese punto. Evita ese comando
+      después de transformar (o vuelve a crear el grupo).
+    - Etiquetas, bandas y secciones de las vistas: Civil 3D las ubica
+      solo con su vista; TRANSFCOORD ya no las mueve a mano (eso las
+      dejaba corridas).
+    - Líneas de muestreo, parcelas y líneas de empalme: ignoran la
+      escala solo en planta, así que se transforman con escala
+      uniforme sobre su propia cota (son planas: la Z no cambia). En
+      la revisión final, las de esos tipos que aún no se hayan movido
+      se vuelven a transformar así.
+    - Perfiles, secciones, bandas y objetos de las vistas nunca se
+      transforman como planta, aunque estén fuera de una vista: Civil
+      3D los ubica con su vista o con su objeto.
+    - Revisión final: cuando el comando termina y Civil 3D ya
+      actualizó sus objetos, se revisa en silencio dónde quedó cada
+      cosa: las vistas que no quedaron en su sitio se reubican, los
+      textos y marcos que dibujaste en una vista y no la acompañaron
+      se trasladan, y los objetos de planta que quedaron sin moverse
+      se transforman. También revisa las etiquetas y las tablas de
+      Civil 3D (ver arriba). El resultado se muestra en la línea de
+      comandos y se agrega al final del reporte (REVISIÓN FINAL).
+    Las capas bloqueadas se desbloquean durante el proceso y se
+    vuelven a bloquear.
+
+*   Guitarras que se siguen viendo donde estaban:
+    Al terminar TRANSFCOORD, las guitarras y etiquetas de las vistas
+    de perfil y de sección pueden seguir viéndose en el sitio viejo.
+    No están mal ubicadas: Civil 3D guarda el dibujo anterior y no lo
+    rehace hasta que abres una presentación. Para arreglarlo:
+        1. Crea una presentación nueva (el signo + junto a las
+           pestañas, abajo). Trae una ventana que muestra todo.
+        2. Ábrela: doble clic en su pestaña. No hace falta entrar en
+           la ventana ni hacer nada dentro.
+        3. Vuelve a la pestaña Modelo.
+    Ya está todo en su sitio; luego puedes borrar esa presentación.
+    Guardar y volver a abrir el dibujo también funciona.
+    El comando no lo hace solo porque tarda mucho más que hacerlo a
+    mano: cada cambio de pestaña vuelve a dibujar todas las vistas.
+
+*   Zonas de vistas:
+    Las vistas vecinas (una grilla de secciones, perfiles apilados
+    para las planchas) forman una &quot;zona&quot; que se traslada como un solo
+    bloque, con el desplazamiento que tiene su centro. Así se
+    conservan la distribución de las secciones y los espacios entre
+    ellas. También viajan con la zona los objetos que quedan
+    completos dentro de ella o a menos de un 10% de su borde (títulos
+    encima del perfil, textos entre secciones).
+
+    Un objeto que queda parcialmente dentro de una zona (por ejemplo,
+    un marco dibujado alrededor de una grilla de secciones) se
+    transforma como planta.
+    Si tus marcos o títulos quedan más lejos, pide a quien administra
+    IngTools que amplíe ese margen.
+
+*   ¿Cómo se usa?
+    1.  Escribe TRANSFCOORD.
+    2.  Selecciona el archivo de puntos de control (.csv o .txt) y
+        su formato: DEN o DNE (ver Formato, más abajo).
+    3.  Elige el modo de transformación (Enter = Completa):
+        - Completa:   escala, rotación y desplazamiento.
+        - Rigida:     rotación y desplazamiento.
+        - Escala:     escala y desplazamiento.
+        - Traslacion: solo desplazamiento.
+    4.  Revisa la escala (en ppm), la rotación, los residuos de cada
+        punto y el RMS.
+    5.  Presiona Enter para aplicar (o No para solo calcular).
+    6.  Si el dibujo tiene XREF, responde si se transforman.
+    7.  Si el dibujo tiene vistas de perfil o de sección, haz esto al
+        terminar para que sus guitarras y etiquetas se vean en su
+        sitio nuevo (ver &quot;Guitarras que se siguen viendo donde
+        estaban&quot;):
+            a) Crea una presentación nueva (el signo + junto a las
+               pestañas, abajo).
+            b) Ábrela (doble clic en su pestaña).
+            c) Vuelve a la pestaña Modelo.
+        Ya está todo en su sitio. Luego puedes borrar esa
+        presentación.
+    8.  Se guarda un reporte &lt;dibujo&gt;_TRANSFCOORD.txt junto al
+        dibujo. Un DESHACER revierte la operación (si la revisión
+        final corrigió algo, hace falta un DESHACER más).
+
+*   Resultado:
+    El reporte es corto: los datos del archivo de control, los
+    parámetros (escala, rotación, residuos y RMS) y un resumen con
+    los objetos de planta transformados, las vistas de perfil y de
+    sección trasladadas, los objetos que viajaron con ellas y los
+    viewports actualizados. Los excluidos por capa, las XREF sin
+    transformar, las vistas guardadas y los SCP solo aparecen si hay
+    alguno. Si hay vistas, termina recordando lo de la presentación
+    nueva (paso 7).
+
+    Cotas: los objetos planos se escalan dejando fija su cota; los
+    3D se escalan solo en planta. Si un objeto no admite eso, se
+    escala sobre su cota media.
+
+    Con una rotación grande, las vistas de perfil muy largas pueden
+    acercarse a la planta en sus extremos (la planta gira y la vista
+    no). Revisa que no se superpongan.</pre>
+<span id="TC_PUNTO"></span><span id="TCP"></span><h2>2. Comando: TC_PUNTO o TCP (Verificar Puntos Antes de Aplicar)</h2><pre>*   ¿Qué hace?
+    Muestra la coordenada que tendría un punto en el nuevo sistema,
+    sin mover nada. Sirve para comprobar un punto que NO esté en el
+    archivo de control (un GPS, un mojón, una esquina de
+    construcción) cuya coordenada nueva conozcas por otra fuente.
+
+*   ¿Cómo se usa?
+    1.  Ejecuta TRANSFCOORD, elige el archivo y el modo, y cuando
+        pregunte si aplicar responde No. Los parámetros quedan en
+        memoria.
+    2.  Escribe TC_PUNTO y haz clic sobre el punto (o escribe sus
+        coordenadas). La línea de comandos muestra:
+            Original : E=980639.483  N=702014.846
+            Nuevo    : E=4526923.767  N=1768710.848
+    3.  Compara el valor &quot;Nuevo&quot; con la coordenada conocida. Puedes
+        verificar varios puntos seguidos; Enter para salir.
+    4.  Si todo coincide, ejecuta TRANSFCOORD de nuevo y aplica.
+
+    Úsalo SOLO antes de aplicar: si el dibujo ya fue transformado, el
+    punto seleccionado ya está en el nuevo sistema.
+
+
+*   Archivo de puntos de control:
+    Una línea por punto, separada por punto y coma, coma, tabulador
+    o espacios:
+
+        ID;E_ORIGINAL;N_ORIGINAL;E_NUEVO;N_NUEVO
+        PC1;980639.4825;702014.8460;4526923.767;1768710.848
+
+    - Con punto y coma o tabulador se admite coma decimal.
+    - El ID es opcional (sin él, los puntos se llaman P1, P2...).
+    - Se ignoran encabezados y líneas que empiezan por # ; o //.
+    - Usa de 5 a 6 puntos: uno cerca del centro y el resto en los
+      bordes del proyecto.
+    - Verifica que cada fila tenga la coordenada original y la nueva
+      del MISMO punto. Un desfase entre columnas produce residuos de
+      metros (el comando avisa si la escala o la rotación son
+      inusuales).
+    - El RMS debe ser de pocos milímetros.
+    - Formato: al elegir el archivo, el comando pregunta el orden de
+      las columnas (D = descripción o ID del punto):
+          DEN  Descripción, Este, Norte (Enter la primera vez)
+          DNE  Descripción, Norte, Este
+      La respuesta se recuerda durante la sesión.
+
+*   Flujo de trabajo recomendado:
+    1.  Respaldo: copia toda la carpeta del proyecto y trabaja sobre
+        la copia.
+    2.  Preparación: desactiva &quot;Reconstruir - Automático&quot; en las
+        superficies.
+    3.  Orden: transforma primero los dibujos fuente (accesos
+        directos a datos y XREF) y después los que tienen las
+        presentaciones.
+    4.  Ejecución: en cada dibujo ejecuta TRANSFCOORD con el mismo
+        archivo de control y revisa el reporte.
+    5.  Sistema de coordenadas: DESPUÉS de transformar, cambia la zona
+        en Configuración del dibujo &gt; Unidades y zona (ej.
+        MAGNA-SIRGAS 2018 / Origen-Nacional, EPSG:9377) y guarda. Este
+        ajuste no mueve objetos, solo indica en qué sistema están.
+    6.  Cierre: sincroniza los accesos directos a datos, reconstruye
+        superficies y corredores, y revisa perfiles y abscisado (con
+        cambio de escala, la longitud de los alineamientos varía).</pre>
+<span id="TC_ARCHIVO"></span><span id="TCA"></span><h2>3. Comando: TC_ARCHIVO o TCA (Transformar un Archivo de Puntos)</h2><pre>*   ¿Qué hace?
+    Lo mismo que TC_PUNTO, pero para un archivo de coordenadas: lee
+    los puntos y guarda un .csv con las coordenadas que tendrían en
+    el sistema nuevo. No modifica el dibujo. Sirve para pasar
+    carteras de campo, mojones o puntos de replanteo al sistema
+    nuevo, o para comparar muchos puntos de una vez.
+
+*   ¿Cómo se usa?
+    1.  Escribe TC_ARCHIVO. Si ya ejecutaste TRANSFCOORD (aplicando o
+        no), pregunta si usar esos parámetros (Enter = Sí). Si no
+        hay parámetros en memoria, o respondes No, pide el archivo de
+        control, su formato y el modo, igual que TRANSFCOORD.
+    2.  Elige el archivo de coordenadas (.csv o .txt) y su formato:
+            DEN  Descripción, Este, Norte
+            DNE  Descripción, Norte, Este
+    3.  Elige dónde guardar el resultado (por defecto, junto al
+        original con el nombre &lt;archivo&gt;_transformado.csv).
+    4.  La línea de comandos muestra los primeros puntos (original y
+        nuevo) y cuántos se transformaron.
+
+*   Formato del archivo:
+    - Una línea por punto: D, E, N (o D, N, E). Con solo 2 columnas
+      se toma que no hay descripción.
+    - Puede tener más columnas después (cota, descripción...): se
+      copian tal cual. La cota no cambia, igual que en TRANSFCOORD.
+    - Separador: punto y coma, coma, tabulador o espacios; con punto
+      y coma o tabulador se admite coma decimal. El resultado usa el
+      mismo separador y el mismo separador decimal.
+    - Cada coordenada sale con sus mismos decimales (al menos 3).
+    - Encabezados, comentarios (# ; //) y líneas vacías se copian
+      sin cambios. Si una línea con datos no se puede leer, se copia
+      sin cambios y se avisa.
+    - Respeta las tildes y eñes del archivo (UTF-8 o el ANSI de
+      Excel).</pre>
+<span id="COORDBLOQUES"></span><span id="CBL"></span><h2>4. Comando: COORDBLOQUES o CBL (Coordenadas de Bloques)</h2><pre>*   ¿Qué hace?
+    Exporta a un .csv las coordenadas (Este, Norte) y la cota de los
+    bloques seleccionados, con el nombre del bloque como ID. Si
+    quieres, agrega la abscisa, el desfase y el lado (izquierdo o
+    derecho) respecto a un alineamiento.
+
+*   ¿Cómo se usa?
+    1.  Selecciona los bloques. Lo más cómodo: SELCONTORNO con el
+        filtro de bloques, y luego COORDBLOQUES, que toma esa
+        selección (si había otros objetos, los ignora). Si no hay
+        selección previa, la pide.
+    2.  &quot;¿Incluir abscisa respecto a un alineamiento?&quot; (Enter = Sí):
+        - Sí: selecciona el alineamiento. El sentido (y por tanto el
+          lado izquierdo o derecho) es el del alineamiento.
+        - No: solo ID, coordenadas y cota.
+    3.  Elige el orden de las columnas: DEN (ID, Este, Norte) o DNE
+        (ID, Norte, Este).
+    4.  Elige dónde guardar el archivo (por defecto, junto al dibujo
+        con el nombre &lt;dibujo&gt;_COORDBLOQUES.csv).
+
+*   El archivo:
+    - Columnas: ID, Este, Norte (o Norte, Este), Cota y, con
+      alineamiento, Abscisa (formato 1+493.81), Desfase (distancia
+      al eje, siempre positiva) y Lado (Izquierdo, Derecho o Eje).
+    - ID: el nombre del bloque; en los bloques dinámicos, el del
+      bloque original.
+    - La cota es la Z del punto de inserción del bloque.
+    - Con alineamiento, las filas van en orden de abscisa; sin él,
+      por nombre del bloque.
+    - Los bloques fuera del alcance del alineamiento (antes del
+      inicio, después del final o sin perpendicular) van al final,
+      sin abscisa, con &quot;Fuera del alineamiento&quot;.
+    - Separado por comas y con punto decimal; coordenadas, cota y
+      desfase con 3 decimales, abscisa con 2. Se abre bien en Excel
+      (respeta tildes y eñes).</pre>
+<span id="ROTULOPLANOS"></span><span id="RTP"></span><h2>5. Comando: ROTULOPLANOS o RTP (Datos del Rótulo)</h2><pre>*   ¿Qué hace?
+    Antes se llamaba NUMERAPLANOS (NPL); esos nombres siguen
+    funcionando.
+    Lee el número que va entre paréntesis en el nombre de cada
+    presentación (&quot;Planta general (5)&quot; -&gt; 5) y lo escribe en el
+    atributo del rótulo que elijas, en todas las presentaciones que
+    marques. Si el nombre tiene varios paréntesis, usa el último. Lo
+    que haya dentro se copia tal cual (&quot;(05)&quot; queda 05).
+    También puede escribir un mismo texto en ese atributo en todas
+    las presentaciones marcadas (escala, fecha, revisión...), o las
+    abscisas que muestra cada plano, en formato 0+000.00 - 0+000.00.
+    Se leen solo de las ventanas clasificadas en Civil 3D como
+    Perfil o Sección (las demás nunca cuentan):
+    - Perfil: las del borde izquierdo y el derecho de lo que se ve
+      de la visualización de perfil (si se ve completa, su inicio y
+      su fin).
+    - Sección: la menor y la mayor abscisa de las secciones que se
+      ven (al menos a la mitad), tomadas de sus líneas de muestreo.
+      Si se ven secciones pero no se pudo leer su abscisa, la lista
+      lo indica (&quot;secciones sin abscisa legible&quot;).
+    Si un plano no da abscisas, la lista dice por qué: los tipos de
+    sus ventanas y cuántos perfiles y secciones se ven en ellas
+    (pasa el ratón por encima para leer el texto completo).
+    Varias ventanas del mismo tipo en un plano: si muestran el mismo
+    alineamiento se unen en un solo tramo (de la menor a la mayor
+    abscisa); si son alineamientos distintos, cada uno va con su
+    tramo, separados por &quot; / &quot;.
+    Plano con ventana de perfil y de sección a la vez: según la
+    opción &quot;Si un plano tiene ventana de perfil y de sección&quot;:
+    Perfil (por defecto), Sección o Ambas (&quot;0+000.00 - 0+250.00 /
+    0+000.00 - 0+250.00&quot;, primero el perfil). No afecta a los planos
+    que tienen solo una de las dos. La lista indica de dónde sale
+    cada valor.
+    Si el dibujo no usa tipos de ventana, se reconocen por lo que
+    muestran.
+    Texto antes y después (opcional): se agrega a las abscisas, por
+    ejemplo &quot;Calle 1:&quot; antes da &quot;Calle 1: 0+000.00 - 0+250.00&quot;. Si el
+    texto no termina (o empieza) con espacio, se pone uno. Úsalo
+    marcando solo las presentaciones de esa calle.
+
+*   ¿Cómo se usa?
+    1.  Abre una presentación que tenga el rótulo (no el Modelo).
+    2.  Escribe ROTULOPLANOS y selecciona el bloque del rótulo.
+    3.  En la ventana:
+        - Elige el atributo donde va el número de plano. Se propone
+          el que ya tiene el número de la presentación actual o uno
+          cuyo nombre diga PLANO, HOJA o NUM. Al lado se ve su valor.
+        - Qué escribir: &quot;El número entre paréntesis del nombre&quot;
+          (por defecto), &quot;Este texto en todas&quot; y escribes el texto
+          (por ejemplo 1:500) o &quot;Abscisas que muestra el plano&quot;.
+          Con el texto fijo se marcan también las presentaciones sin
+          número en el nombre; con abscisas, las que muestran un
+          perfil o secciones, y se propone un atributo cuyo nombre
+          tenga ABS.
+        - Marca las presentaciones: Todas, Ninguna, Solo la actual,
+          o un rango: clic en la primera, Mayús+clic en la última y
+          &quot;Marcar selección&quot;. Por defecto quedan marcadas las que
+          tienen número en el nombre y el rótulo.
+        - La lista muestra el dato de cada presentación (el número
+          del nombre, o sus abscisas y si salen del perfil o de las
+          secciones), el valor actual del atributo y lo que quedará.
+          Revisa las abscisas antes de aceptar.
+    4.  Aplicar: escribe lo elegido sin cerrar la ventana. Así, en
+        un solo uso del comando, puedes llenar varios atributos: por
+        ejemplo el número de plano (Aplicar), luego cambias al
+        atributo de la escala, escribes 1:500 en &quot;Este texto en
+        todas&quot; (Aplicar), y así con la fecha o las abscisas. Debajo
+        de la lista se ve el resultado de cada Aplicar, y la columna
+        &quot;Valor actual&quot; se actualiza. Después de aplicar, Cancelar
+        pasa a llamarse Cerrar (lo aplicado se queda).
+    5.  Aceptar escribe lo que esté elegido en ese momento y cierra.
+        La línea de comandos dice, por cada escritura, cuántos
+        rótulos cambió y qué presentaciones no se tocaron (sin el
+        dato o sin el bloque). U deshace todo el comando.
+
+*   Notas:
+    - Busca el bloque por su nombre en cada presentación (en los
+      bloques dinámicos, por el nombre del bloque original). Si una
+      presentación tiene el rótulo dos veces, cambia los dos.
+    - Si el rótulo cambia de una presentación a otra (otro bloque u
+      otro atributo), ejecútalo una vez por cada tipo de rótulo.
+    - Abscisas: no tienen en cuenta ecuaciones de abscisas. Si una
+      ventana muestra solo parte del perfil, se toma lo que se ve.
+    - Se deshace con U en un solo paso.</pre>
+<span id="RENUMERAPRES"></span><span id="RNP"></span><h2>6. Comando: RENUMERAPRES o RNP (Numerar Presentaciones)</h2><pre>*   ¿Qué hace?
+    Numera de forma consecutiva las presentaciones que marques, en
+    el orden de las pestañas: cambia el número entre paréntesis del
+    final del nombre (&quot;PP (7)&quot; -&gt; &quot;PP (3)&quot;) o, si no tiene, se lo
+    agrega (&quot;Planta general&quot; -&gt; &quot;Planta general (3)&quot;). Si quieres,
+    cambia también el nombre (&quot;PP&quot; -&gt; &quot;ST&quot;, &quot;PP&quot; -&gt; &quot;CALLE 5&quot;).
+
+*   ¿Cómo se usa?
+    1.  Escribe RENUMERAPRES.
+    2.  Marca las presentaciones: Todas, Ninguna, o un rango: clic
+        en la primera, Mayús+clic en la última y &quot;Marcar selección&quot;.
+        Se numeran en el orden de las pestañas, no en el de los
+        clics.
+    3.  Indica el número inicial y los dígitos mínimos (1 = 3, 4...;
+        2 = 03, 04...).
+    4.  Para cambiar también el nombre, marca &quot;Cambiar también el
+        nombre a&quot; y escríbelo (por defecto está desmarcado: solo se
+        cambia el número).
+    5.  La columna &quot;Quedará&quot; muestra el resultado. Acepta.
+
+*   Ejemplos:
+    - Planta-perfil y secciones con numeración aparte: ejecuta una
+      vez con las PP (inicio 1) y otra con las ST (inicio 1).
+    - Todo el juego consecutivo: PP de 1 a 20 y luego ST desde 21.
+    - Varias calles: marca las de cada calle y cambia el nombre a
+      &quot;CALLE 5&quot;, &quot;CALLE 6&quot;...
+
+*   Notas:
+    - Si dos presentaciones quedarían con el mismo nombre, o con el
+      nombre de otra que no marcaste, la ventana lo avisa y no deja
+      aceptar.
+    - No cambia el orden de las pestañas. Si el número de plano va
+      en el rótulo, ejecuta ROTULOPLANOS después.
+    - Se deshace con U.</pre>
+<span id="BLOQUEAVENTANAS"></span><span id="BQV"></span><h2>7. Comando: BLOQUEAVENTANAS o BQV (Bloquear Ventanas Gráficas)</h2><pre>*   ¿Qué hace?
+    Bloquea o desbloquea en un paso todas las ventanas gráficas de
+    las presentaciones que marques. Una ventana bloqueada no cambia
+    de escala ni se desplaza al hacer zoom dentro de ella.
+
+*   ¿Cómo se usa?
+    1.  Escribe BLOQUEAVENTANAS.
+    2.  Elige Bloquear (por defecto) o Desbloquear.
+    3.  Marca las presentaciones: Todas, Ninguna, Solo la actual, o
+        un rango (clic en la primera, Mayús+clic en la última y
+        &quot;Marcar selección&quot;). La lista muestra cuántas ventanas tiene
+        cada una y cuántas están bloqueadas.
+    4.  Acepta. La línea de comandos dice cuántas ventanas cambió.
+
+*   Notas:
+    - Cambia también las ventanas que están en capas bloqueadas.
+    - Se deshace con U.</pre>
+<span id="AJUSTAVENTANAS"></span><span id="AJV"></span><h2>8. Comando: AJUSTAVENTANAS o AJV (Ajustar Ventanas de los Planos)</h2><pre>*   ¿Qué hace?
+    Da a la ventana de un tipo (Perfil, Planta, Secciones o Sin
+    definir) de cada presentación la posición y el tamaño de una
+    ventana que ajustaste a mano (la de referencia), sin cambiar su
+    escala, y centra lo que muestra. Antes se llamaba AJUSTAPERFILES.
+
+    Caso típico (Perfil): al crear los planos planta-perfil, Civil
+    3D ajusta cada visualización de perfil a la ventana del perfil
+    sin contar las guitarras ni el título, y estos quedan por fuera.
+    El truco es reducir esa ventana en la plantilla antes de crear
+    los planos. Después, AJUSTAVENTANAS devuelve a la ventana del
+    perfil de cada plano su tamaño real y centra en ella el perfil
+    completo (con guitarras y título).
+
+*   Qué se centra según el tipo:
+    - Perfil: la visualización de perfil completa (con guitarras y
+      título). Si no cabe a su escala, la ventana se ajusta igual:
+      en la dirección en que no cabe se centra la rejilla del
+      perfil, y la línea de comandos avisa cuánto mide el perfil
+      completo para que revises que se vea lo necesario.
+    - Planta, Secciones y Sin definir: el contenido que ya mostraba
+      la ventana. Se conserva el centro de la vista, así que lo que
+      estaba centrado sigue centrado; no se busca ni se mueve nada
+      más.
+
+*   ¿Cómo se usa?
+    1.  Crea los planos (como siempre).
+    2.  En UNA presentación, ajusta a mano la ventana a su tamaño y
+        posición finales (no hace falta centrarla).
+    3.  Desde esa presentación, escribe AJUSTAVENTANAS, elige el
+        tipo de ventana (Enter = Perfil; para escribirlo bastan P,
+        PL, S o SI) y selecciona el borde de esa ventana (la de
+        referencia).
+    4.  La lista muestra, para cada presentación, si encontró la
+        ventana y cómo. Marca las que quieras ajustar y acepta.
+    5.  En cada una, la ventana toma la posición y el tamaño de la
+        de referencia y su contenido queda centrado. La línea de
+        comandos lo resume.
+
+*   Cómo reconoce la ventana en cada presentación:
+    - Perfil: la que muestra una visualización de perfil.
+    - Planta y Secciones: entre las del tipo de ventana elegido en
+      Civil 3D (se lee directamente de la ventana), la de mismo orden
+      que la de referencia. Si las ventanas no tienen tipo de Civil
+      3D, se reconocen por lo que muestran (la de planta es la que no
+      muestra perfiles ni secciones).
+    - Sin definir: la del mismo tipo y orden de Civil 3D que la de
+      referencia (por eso no hace falta indicar el orden).
+    - Si la ventana no tiene esos datos, se elige la del tipo más
+      cercana a la posición de la referencia. La lista lo indica
+      (&quot;por posición&quot;): revísala antes de aceptar.
+
+*   Notas:
+    - Las ventanas bloqueadas quedan bloqueadas.
+    - Si las ventanas ya tienen su tamaño, solo se centra.
+    - Una ventana recortada con un contorno no se agranda; solo se
+      centra.
+    - Si una presentación no se puede ajustar, la línea de comandos
+      dice cuál y por qué, y las demás se ajustan igual.
+    - Se deshace con U.</pre>
+<span id="GRILLAPLANOS"></span><span id="GRL"></span><h2>9. Comando: GRILLAPLANOS o GRL (Grilla de Coordenadas en el Modelo)</h2><pre>*   ¿Qué hace?
+    La rejilla de coordenadas de las ventanas de planta es propia de
+    Civil 3D: quien abre el plano en AutoCAD no la ve. GRILLAPLANOS
+    la dibuja con objetos comunes en el espacio modelo, para la
+    ventana de planta de cada presentación elegida:
+    - El contorno de lo que muestra la ventana (girado como ella).
+    - Las líneas de Este y Norte constantes, múltiplos del
+      espaciamiento, recortadas al contorno: coinciden con las de la
+      rejilla de Civil 3D (grilla principal).
+    - Una grilla secundaria, más clara, que divide cada tramo de la
+      principal en 5 partes.
+    - Las coordenadas (&quot;E 4489400&quot;, &quot;N 1721150&quot;) en los dos
+      extremos de cada línea, junto al borde, a lo largo de la línea
+      y siempre legibles en el papel. Las que no caben completas
+      dentro del contorno o se solaparían con otra se omiten.
+    Al volver a la presentación, las líneas se superponen a las de
+    la rejilla de Civil 3D; solo cambian la ubicación y la
+    orientación de las coordenadas.
+
+*   ¿Cómo se usa?
+    1.  Escribe GRILLAPLANOS (en la cinta, en el desplegable
+        PRESENTACIONES).
+    2.  La lista muestra las presentaciones con ventana de planta y
+        el espaciamiento leído de su rejilla. Marca las que quieras
+        y acepta.
+    3.  Solo si en alguna no se pudo leer la rejilla, el comando
+        pide el espaciamiento (y la altura del texto) para esas.
+
+*   De dónde salen los datos:
+    - Ventanas de planta: todas las de la presentación con tipo de
+      ventana &quot;Planta&quot; en Civil 3D (el que se asigna en sus
+      propiedades). Las de tipo Sin definir, Perfil o Secciones no se
+      tocan. Si el dibujo no usa tipos de ventana, se toma la más
+      grande que no muestra perfiles ni secciones.
+    - Espaciamiento y altura del texto (en el papel): de la rejilla
+      de esa ventana (Layout Tools &gt; Reference System). Se leen las
+      coordenadas que la rejilla escribe alrededor de la ventana: el
+      espaciamiento es la diferencia entre coordenadas consecutivas.
+      Si hay un objeto de rejilla que se pueda descomponer, también
+      se mide la separación entre sus líneas. En el texto del
+      modelo, la altura se multiplica por la escala de la ventana y
+      se agranda un 20 %.
+    - Para que la transparencia de la grilla secundaria salga al
+      imprimir, activa &quot;Trazar transparencias&quot; al imprimir.
+    - Las coordenadas van sin decimales: cada línea está exactamente
+      en un múltiplo del espaciamiento, como en la rejilla de Civil
+      3D, así que su valor es entero. Solo si el espaciamiento tiene
+      decimales (p. ej. 2.5) se escriben los necesarios.
+
+*   Notas:
+    - Capas (las mismas para todas las presentaciones):
+          IT-GRILLA-PRINCIPAL   líneas cada espaciamiento (gris 8)
+          IT-GRILLA-SECUNDARIA  líneas cada 1/5 (gris claro 254,
+                                transparencia 50 %)
+          IT-GRILLA-COORD       coordenadas (azul claro 151)
+          IT-GRILLA-MARCO       recuadro de cada ventana (azul 5)
+      Apaga IT-GRILLA-SECUNDARIA si recarga el plano. Los cuadros de
+      presentaciones vecinas pueden solaparse en el modelo.
+    - Cada objeto queda marcado con su presentación: al ejecutarlo de
+      nuevo, se rehace la grilla de las presentaciones marcadas sin
+      tocar las demás.
+    - Si la presentación ya no se va a trabajar en Civil 3D, apaga su
+      rejilla para no verla doble.</pre>
+<span id="ITOOLSCINTA"></span><h2>10. Comando: ITOOLSCINTA (Pestaña de la Cinta)</h2><pre>*   ¿Qué hace?
+    Muestra o quita la pestaña &quot;IngTools&quot; de la cinta. La pestaña se
+    crea sola al cargar el DLL, así que este comando solo hace falta
+    si la quitaste o si se perdió.
+
+*   La pestaña:
+    Tiene un panel por cada grupo de comandos (General, Dibujo y
+    geometría, Topografía, Vías y perfiles, Pavimentos: modulación,
+    Pavimentos: losas y cartera, y Licencia), ordenada como las
+    pestañas de Civil 3D: los comandos principales llevan un botón
+    grande (icono arriba y nombre debajo); los demás van en columnas
+    de hasta tres botones pequeños con su nombre. Los comandos de una
+    misma familia van juntos en un botón desplegable con nombre fijo
+    (ANCHO, COORDENADAS, PRESENTACIONES, CONTORNOS, POLILINEAS,
+    NUMERACION): al pulsarlo se abre la lista y se elige el comando.
+    Al pasar el ratón sale el nombre del comando, su nombre corto y
+    qué hace.
+    ITOOLSCODIGO, ITOOLSACTIVAR, ITOOLSESTADO e ITOOLSCINTA no tienen
+    botón: están dentro de ITOOLSLICENCIA o se escriben.
+    Los botones lanzan el mismo comando que escribirías a mano, así
+    que se comportan igual (preguntas, opciones y DESHACER).
+
+    Los iconos los dibuja el propio plugin: no hay archivos de imagen
+    que copiar ni que se puedan perder. Cada dibujo se pasa a imagen
+    del tamaño exacto del botón (16 px pequeño, 32 px grande), que es
+    lo que la cinta espera; si la cinta es angosta y un panel se
+    contrae a un solo botón, ese botón lleva el icono del panel.
+
+    Comandos no disponibles: si la licencia no incluye un comando
+    (sin licencia, vencida, o de otros grupos), su icono se ve en
+    GRIS y la ayuda del botón dice por qué. Al activar la licencia,
+    quitarla o desbloquear con la contraseña maestra, los iconos
+    cambian solos (vuelven a color los que quedan habilitados). El
+    botón en gris sigue respondiendo: al pulsarlo, el comando dice
+    en la línea de comandos qué falta. Los botones de Licencia,
+    ITOOLS e ITOOLSCINTA siempre están en color.
+
+*   ¿Cómo se usa?
+    Escribe ITOOLSCINTA y elige:
+        Mostrar (Enter)  pone la pestaña (si ya estaba, la rehace)
+        Quitar           la saca de la cinta
+
+*   Notas:
+    - Al cambiar de espacio de trabajo, AutoCAD rehace la cinta y
+      borra las pestañas añadidas por programas. El plugin lo detecta
+      y vuelve a poner la suya sola.
+    - Si la cinta no está visible, el comando avisa: muéstrala con el
+      comando CINTA y repite ITOOLSCINTA.
+    - La pestaña se crea cada vez que abres Civil 3D: no se guarda
+      en el perfil ni en un archivo CUIx.</pre>
+<span id="ITOOLSLICENCIA"></span><span id="ITL"></span><h2>11. Comando: ITOOLSLICENCIA o ITL (Licencia del Equipo)</h2><pre>*   ¿Qué hace?
+    Muestra el CÓDIGO DE ESTE EQUIPO, el estado de la licencia y
+    permite activar la clave recibida.
+
+*   ¿Cómo se usa?
+    1.  Escribe ITOOLSLICENCIA (o usa el botón grande del panel
+        Licencia de la cinta).
+    2.  Pulsa &quot;Copiar código&quot; y envía ese código a quien te entrega
+        las licencias (tiene la forma XXXX-XXXX-XXXX-XXXX).
+    3.  Cuando recibas la clave (empieza por ITL1-), pégala en el
+        recuadro y pulsa &quot;Activar&quot;. El cuadro dice si quedó activa,
+        qué grupos de comandos incluye y hasta cuándo vale.
+    &quot;Quitar licencia&quot; la borra de este equipo.
+    &quot;Administrador...&quot; es solo para quien administra las licencias.
+
+*   Otros comandos de licencia (se escriben; en la cinta están
+    dentro de ITOOLSLICENCIA, salvo ITOOLSADMIN, que tiene botón):
+        ITOOLSCODIGO   copia al portapapeles el código de este
+                       equipo y lo muestra en la línea de comandos
+        ITOOLSACTIVAR  activa la clave: si la copiaste (el texto
+                       empieza por ITL1-), la toma del portapapeles;
+                       si no, pide pegarla en la línea de comandos
+        ITOOLSESTADO   estado de la licencia (número, grupos,
+                       vencimiento), código del equipo y, por cada
+                       grupo, si está habilitado o qué comandos no
+        ITOOLSADMIN    desbloqueo con la contraseña maestra (si
+                       el plugin no tiene una, lo avisa)
+    El panel Licencia también tiene el botón ITOOLS (lista de
+    comandos).
+
+*   Sin licencia:
+    Los comandos no se ejecutan: muestran por qué (no hay licencia,
+    venció, es de otro equipo...) y el código del equipo; en la
+    cinta se ven en gris. ITOOLS, ITOOLSCINTA y los comandos de
+    Licencia funcionan siempre. Si la licencia solo incluye algunos
+    grupos, los comandos de los demás avisan que no están incluidos
+    (y en la cinta, solo esos quedan en gris).
+
+*   Notas:
+    - La licencia se guarda en %APPDATA%\IngTools\licencia.txt. Cada
+      usuario de Windows del mismo equipo la activa con la misma
+      clave.
+    - El código depende de la instalación de Windows: si se
+      reinstala Windows o se cambia de equipo, el código cambia y
+      hace falta una clave nueva.
+    - Faltando 15 días o menos para el vencimiento, el primer
+      comando de la sesión lo recuerda.
+    - Si la fecha del equipo se atrasa por debajo del último día en
+      que se usó IngTools, las licencias con vencimiento se
+      suspenden hasta corregirla.
+    - Verificación por internet (si quien entrega IngTools la usa):
+      el plugin revisa la licencia al abrir Civil 3D y cada hora, en
+      segundo plano, sin detener el trabajo. Para ACTIVAR una
+      clave el equipo debe estar conectado. Sin conexión la licencia
+      sigue valiendo 7 días (o 60 aperturas de Civil 3D); después
+      los comandos piden conectarse y vuelven a funcionar solos en
+      cuanto hay conexión. ITOOLSESTADO verifica en ese momento y
+      muestra la fecha de la verificación y de la lista.
+    - Una licencia vencida o revocada queda anotada en el equipo: la
+      misma clave no se puede volver a activar (tampoco atrasando el
+      reloj). Para seguir, pide una renovación.
+
+======================================================================
+                          DIBUJO Y GEOMETRÍA
+======================================================================</pre>
+<span id="ETIQUETAAREA"></span><span id="ETA"></span><h2>12. Comando: ETIQUETAAREA o ETA (Etiquetar Área)</h2><pre>*   ¿Qué hace?
+    Calcula el área de polilíneas, círculos, regiones y sombreados
+    cerrados y la escribe como texto en su centro.
+
+*   ¿Cómo se usa?
+    1.  Escribe ETA y selecciona los objetos. Las polilíneas cuyos
+        extremos coinciden se cierran solas.
+    2.  Elige el modo: [Individual] o [Total] (la suma, en el centro
+        del conjunto).
+    3.  Indica los decimales (0 a 8) y si quieres mostrar unidades.
+    4.  Indica la altura del texto y si quieres máscara de fondo.</pre>
+<span id="DIVIDEFIGURA"></span><span id="DFG"></span><h2>13. Comando: DIVIDEFIGURA o DFG (Dividir Figura)</h2><pre>*   ¿Qué hace?
+    Crea polilíneas cerradas a partir de las áreas delimitadas por
+    otras líneas. Cada figura nueva sale de un color distinto.
+
+*   ¿Cómo se usa?
+    Haz clic dentro de cada área. Enter o ESC para terminar.</pre>
+<span id="CONTORNOEXT"></span><span id="BCB"></span><h2>14. Comando: CONTORNOEXT o BCB (Crear Contorno Booleano)</h2><pre>*   ¿Qué hace?
+    Une objetos cerrados que se solapan o se tocan y crea el
+    contorno exterior de cada grupo, conservando los arcos.
+
+*   ¿Cómo se usa?
+    1.  Escribe BCB y selecciona los objetos.
+    2.  Cada grupo de dos o más objetos conectados produce un
+        contorno; el resumen muestra su área.</pre>
+<span id="ADDVERT"></span><span id="ADV"></span><h2>15. Comando: ADDVERT o ADV (Añadir Vértices)</h2><pre>*   ¿Qué hace?
+    Agrega vértices intermedios a polilíneas 2D, polilíneas 2D
+    heredadas y polilíneas 3D. El tramo de cierre de las polilíneas
+    cerradas también se divide.
+
+*   ¿Cómo se usa?
+    1.  Escribe ADDVERT y elige el método:
+        - Longitud: tramos de la longitud indicada.
+        - Cantidad: cada tramo en N partes iguales.
+        - Relacion: tramos crecientes o decrecientes
+          (ej. 2.0 = el último mide el doble del primero).
+        - LongitudMaxima: divide solo los tramos que superen la
+          longitud máxima.
+        - Intersecciones: ver abajo.
+    2.  Selecciona una o varias polilíneas como en cualquier comando
+        (Mayús+clic quita una) y confirma con Enter. La línea de
+        comandos dice qué se tomó.
+    3.  Introduce el valor: se aplica a todas las seleccionadas.
+
+    En polilíneas 2D, los tramos en arco se dividen en arcos más
+    cortos sin perder su curvatura. En polilíneas 2D heredadas los
+    tramos en arco no se dividen; el comando lo avisa.
+
+    Opción Intersecciones: selecciona dos o más polilíneas 3D y
+    confirma con Enter. Donde se cruzan en planta, el comando agrega
+    un vértice a ambas con la cota promedio de las dos. Útil para
+    que las líneas de quiebre que se cruzan compartan el vértice.</pre>
+<span id="SOMBREACOLOR"></span><span id="SHA"></span><h2>16. Comando: SOMBREACOLOR o SHA (Sombreado Aleatorio)</h2><pre>    Rellena polilíneas, círculos, elipses y splines cerrados con
+    sombreado sólido de un color aleatorio distinto para cada uno.
+    Escribe SHA, selecciona y presiona Enter. Si algún objeto no se
+    puede sombrear, se informa y no queda un sombreado vacío.
+
+Nota: ETA, BCB y SHA crean sus objetos en el espacio donde estés
+trabajando (modelo o papel).</pre>
+<span id="BLOQUESLINEA"></span><span id="FDC"></span><h2>17. Comando: BLOQUESLINEA o FDC (Bloques sobre Líneas)</h2><pre>*   ¿Qué hace?
+    Inserta un bloque a intervalos regulares sobre muchas líneas a
+    la vez, orientado según la dirección de cada una. Sirve para
+    simbología que un tipo de línea no admite, como flechas con
+    relleno sólido.
+
+*   ¿Cómo se usa?
+    1.  Ten el bloque insertado en algún lugar del dibujo.
+    2.  Escribe FDC y selecciona las líneas, polilíneas, arcos o
+        splines de recorrido.
+    3.  Haz clic en el bloque de muestra, o presiona Enter y escribe
+        su nombre. Los bloques dinámicos se reconocen por su nombre
+        real.
+    4.  Indica la distancia entre bloques (mayor que cero).
+
+    Cada bloque toma el color con que se ve su línea: si la línea es
+    PorCapa, el color de la capa de esa línea. Para que el color se
+    aplique, los objetos dentro del bloque deben estar en color
+    PorBloque. Si el bloque tiene atributos, se insertan con su valor
+    por defecto.
+
+    Los bloques insertados son independientes: si modificas una
+    línea, borra sus bloques y vuelve a ejecutar el comando. Todo el
+    proceso se deshace con un solo U.</pre>
+<span id="RAMALMAX"></span><span id="RMX"></span><h2>18. Comando: RAMALMAX o RMX (Camino Más Largo de una Red de Ramales)</h2><pre>*   ¿Qué hace?
+    Encuentra el camino más largo dentro de una red de polilíneas
+    sueltas y dibuja sobre él una polilínea 3D nueva. Está pensado
+    para los ramales que genera el análisis de una cuenca: muchas
+    polilíneas que se tocan pero no están unidas. Entrega el cauce
+    principal con su longitud, cotas y pendiente media (datos para
+    el tiempo de concentración). Reconoce tres tipos de unión:
+        - Extremo con extremo.
+        - Extremo que llega a un vértice intermedio de otra
+          polilínea.
+        - Extremo que llega a la mitad de un tramo de otra
+          polilínea.
+    La polilínea nueva sigue exactamente los vértices y cotas de las
+    originales, de la cabecera a la salida. Las originales no se
+    modifican.
+
+*   ¿Cómo se usa?
+    1.  Escribe RAMALMAX y selecciona las polilíneas de la red. Si
+        antes usaste SELCONTORNO, toma esa selección directamente.
+    2.  Ingresa la tolerancia de conexión (Enter acepta el valor
+        entre &lt; &gt;, por defecto 0.01). Dos polilíneas se consideran
+        unidas si sus puntos están a menos de esta distancia.
+    3.  Elige el tipo de camino (Enter = Salida):
+        - Salida:  desde la salida hasta la cabecera más lejana. Es
+          el cauce principal.
+        - General: el recorrido más largo entre dos puntos
+          cualesquiera de la red, pase o no por la salida.
+    4.  En el modo Salida, indica dónde está la salida:
+        - Recuadro (recomendado): haz clic en dos esquinas de un
+          recuadro que encierre la zona de salida. Funciona igual
+          con polilíneas 3D y 2D.
+        - Automatica (o Enter): usa el extremo más bajo de la red.
+          Solo sirve con polilíneas 3D y si la red está bien
+          conectada.
+        - Punto: haz clic cerca del punto exacto de salida.
+    5.  La polilínea nueva queda resaltada en la capa
+        RAMAL-MAS-LARGO y la línea de comandos muestra el reporte.
+
+*   Reporte:
+    Longitud en planta y 3D, cota de la cabecera y de la salida,
+    desnivel, pendiente media (desnivel / longitud en planta), cuántas
+    polilíneas se recorrieron y aviso si alguna quedó sin conectar
+    con la red.
+
+*   Salida o General:
+    En una cuenca, el camino General puede subir por un afluente y
+    bajar por otro sin pasar por la salida: es más largo, pero no es
+    un recorrido del agua. Para el cauce principal usa Salida.
+        Ejemplo: cauce principal de 400 m y un afluente de 480 m que
+        llega a 150 m de la salida.
+          Salida  : 150 + 480 = 630 m (salida -&gt; cabecera afluente)
+          General : 250 + 480 = 730 m (cabecera del principal -&gt;
+                    cabecera del afluente, sin pasar por la salida)
+
+*   Notas:
+    - El camino más largo se busca con la longitud en planta, la que
+      se usa en hidrología. La longitud 3D se informa como
+      referencia.
+    - Recuadro: entre los puntos de la red que caen dentro (los
+      extremos libres, si hay) se elige el que tiene el recorrido más
+      largo aguas arriba. Basta con que encierre la salida y no
+      incluya cabeceras de otros ramales.
+    - Automática: es el extremo libre más bajo de la parte conectada
+      más larga. Si una parte quedó sin conectar, ese extremo puede
+      ser la cabecera de otro ramal y el camino sale &quot;en U&quot;; en ese
+      caso usa el recuadro. Si todos los extremos tienen la misma
+      cota (polilíneas 2D), el comando pide el recuadro.
+    - Si hay grupos de polilíneas que no se tocan entre sí, se
+      trabaja con el grupo más largo y se avisa cuántas polilíneas
+      quedaron fuera. Si deberían estar unidas, repite con una
+      tolerancia mayor (0.05 o 0.10).
+    - Acepta polilíneas 3D, 2D y LWPOLYLINE (arcos como cuerdas).
+    - La polilínea creada se elimina con un solo DESHACER. Puede
+      usarse para un perfil o convertirse en línea característica o
+      alineamiento.</pre>
+<span id="SELCONTORNO"></span><span id="SLC"></span><h2>19. Comando: SELCONTORNO o SLC (Seleccionar y Filtrar)</h2><pre>*   ¿Qué hace?
+    Toma un conjunto de objetos y abre una ventana para dejar solo
+    lo que interesa (por tipo, capa, nombre de bloque y cota). Al
+    aceptar, queda seleccionado solo lo que dejaste marcado (también
+    como selección Previa), listo para RAMALMAX, COORDBLOQUES o
+    cualquier otro comando.
+    Los objetos pueden ser:
+    - Los que ya estaban seleccionados al llamar el comando (lo más
+      rápido: selecciona con ventana, captura o como quieras, y
+      escribe SELCONTORNO).
+    - Los que están dentro de un contorno cerrado.
+    - Los que selecciones en el momento (opción Objetos).
+
+*   ¿Cómo se usa?
+    1.  Opción A, con selección previa: selecciona los objetos y
+        escribe SELCONTORNO. Pasa directo a la ventana (paso 5).
+        Opción B, con contorno: sin nada seleccionado, escribe
+        SELCONTORNO y haz clic en el contorno (polilínea cerrada,
+        círculo, elipse o spline). Los tramos curvos se respetan.
+        Opción C: sin nada seleccionado, escribe SELCONTORNO, elige
+        Objetos y selecciona lo que quieras filtrar; Enter.
+    2.  Con contorno, confírmalo: se resalta (la vista no se mueve)
+        y la línea de comandos muestra su tipo, capa, área y
+        perímetro. &quot;¿Es este el contorno?&quot; (Enter = Sí); con No se
+        elige otro.
+    3.  Con contorno, elige qué objetos tomar (Enter repite el
+        último usado):
+        - Dentro:   los que no tienen ninguna parte por fuera. Lo que
+          va sobre el borde cuenta como dentro: las figuras interiores
+          que comparten borde con el contorno (p. ej. las áreas
+          creadas con DFG) se seleccionan.
+        - Cruzando: los que tienen alguna parte dentro (dentro o
+          cruzando el borde). Útil cuando el cauce principal sale por
+          el borde. Las figuras de afuera que solo tocan el borde (las
+          vecinas) no se seleccionan.
+    4.  Con contorno, los objetos encontrados quedan marcados en el
+        dibujo. Puedes agregar otros (clic o ventana) o quitar
+        (Mayús+clic). Enter abre la ventana con lo que quedó marcado.
+    5.  Ventana de filtro (al abrirse, lo que se filtra queda
+        resaltado en el dibujo):
+        - Tres listas con casillas, de mayor a menor: Capas, Tipos y
+          Bloques (por nombre; en los dinámicos, el del bloque
+          original). Todo empieza marcado. Queda lo que está marcado
+          en las tres listas a la vez.
+        - Al marcar algo a mano se marcan también el tipo, la capa y
+          el bloque de sus objetos. Así, con &quot;Desmarcar todo&quot; y luego
+          marcar un bloque, quedan solo esos bloques, sin importar su
+          capa.
+        - Al desmarcar algo, se desmarca en las tres listas lo que se
+          queda sin objetos (cuenta 0). Por ejemplo: desmarcar una capa
+          desmarca los tipos y bloques que solo estaban en ella;
+          desmarcar el tipo Bloque desmarca todos los bloques; quitar
+          el único bloque de una capa desmarca esa capa.
+        - Ninguno en una lista hace lo mismo con toda la lista; Todos
+          vuelve a marcar también el tipo, la capa y el bloque de sus
+          objetos.
+        - Al lado de cada nombre, cuántos objetos quedarían de él con
+          lo marcado en las otras listas; abajo, cuántos quedan en
+          total.
+        - Botones Todos y Ninguno en cada lista, y &quot;Marcar todo&quot; y
+          &quot;Desmarcar todo&quot; para las tres.
+        - &quot;Solo con cota entre&quot;: deja los objetos con alguna parte en
+          ese rango de cotas.
+        - Aplicar: resalta en el dibujo lo que quedaría, sin cerrar la
+          ventana, para revisar si falta o sobra algo (mueve la ventana
+          si tapa el dibujo).
+        - Agregar objetos...: la ventana se cierra un momento, lo que
+          ya está en el filtro se resalta y seleccionas más objetos en
+          el dibujo (Enter). Vuelve a abrirse con lo que tenías
+          marcado; lo nuevo entra marcado, salvo lo de capas, tipos o
+          bloques que habías desmarcado.
+        Ejemplo, los bloques PINO de la capa ARBOLES: en Capas deja
+        solo ARBOLES y en Bloques solo PINO.
+    6.  Aceptar: queda seleccionado solo lo que dejaste marcado.
+        Cancelar: no se selecciona nada (si había una selección
+        previa, se conserva).
+
+*   Notas:
+    - Con contorno, la selección es geométrica, en planta, sobre
+      todo el espacio modelo: no depende del zoom ni de lo que se
+      vea en pantalla, y funciona con contornos de muchos vértices
+      o que se cruzan a sí mismos. Los objetos en capas apagadas o
+      inutilizadas no se seleccionan.
+    - Líneas, arcos, polilíneas, círculos, elipses y splines se
+      prueban con su forma (curvas densificadas); los sombreados, con
+      sus contornos; los bloques, con su geometría. Textos y objetos
+      de Civil 3D se prueban por su recuadro (el comando avisa
+      cuántos se probaron así).
+    - Sobre el borde: a menos de una millonésima del tamaño del
+      contorno (1 mm en un contorno de 1 km), para absorber los
+      pequeños errores de dibujo.
+    - Los puntos (y los puntos COGO) se prueban por su posición.
+    - Para aislar el resultado, usa después el aislamiento de
+      AutoCAD (clic derecho &gt; Aislar), que ya toma la selección.
+    - Si RAMALMAX pide objetos en lugar de tomar la selección,
+      revisa que la variable PICKFIRST esté en 1, o escribe P
+      (Previo).
+
+*   Flujo de trabajo recomendado (cauce principal de una subcuenca):
+    1.  SELCONTORNO: clic en el contorno de la subcuenca, modo
+        Cruzando, Enter; en la ventana, en Tipos deja solo Polilínea
+        3D (los ramales) y acepta.
+    2.  RAMALMAX: modo Salida, tolerancia por defecto y un recuadro
+        alrededor de la salida.
+    3.  Si aparece el aviso de polilíneas sin conectar y deberían
+        estarlo, repite con una tolerancia mayor.
+
+
+======================================================================
+                              TOPOGRAFÍA
+======================================================================</pre>
+<span id="GRUPOSPUNTOS"></span><span id="GPG"></span><h2>20. Comando: GRUPOSPUNTOS o GPG (Generar Grupos por Descripción)</h2><pre>*   ¿Qué hace?
+    Crea un grupo de puntos por cada descripción distinta de los
+    puntos COGO del dibujo.
+
+*   ¿Cómo se usa?
+    1.  Importa los puntos COGO al dibujo.
+    2.  Escribe GPG.
+    3.  Se abre un cuadro de diálogo con:
+        - La lista de descripciones con su cantidad de puntos. Las
+          marcadas tendrán grupo. Las que ya tienen grupo aparecen
+          desmarcadas con &quot;[ya existe]&quot;; si marcas una, a su grupo
+          solo se le asignan los estilos (no se duplica).
+          Botones: Todas, Ninguna, Solo nuevas.
+        - Estilo de punto y estilo de etiqueta (listas desplegables
+          con los estilos del dibujo; &lt;predeterminado&gt; = no asignar).
+    4.  Pulsa &quot;Crear grupos&quot;. Cada grupo se crea con los estilos
+        elegidos y se actualiza con sus puntos.
+    5.  Revisa los grupos en el Prospector y el resumen.
+
+*   Nota: un punto se dibuja con el estilo de su grupo solo si su
+    propio estilo es &lt;predeterminado&gt;. Si un estilo no se pudo
+    asignar, el comando lo avisa con el motivo.</pre>
+<span id="BREAKLINES"></span><span id="BKL"></span><h2>21. Comando: BREAKLINES o BKL (Generador Interactivo de Breaklines)</h2><pre>*   ¿Qué hace?
+    Crea una polilínea 3D en la capa C-TOPO-BRKL conectando puntos
+    COGO de un grupo, con previsualización en tiempo real.
+
+*   ¿Cómo se usa?
+    1.  Escribe BKL. Si antes tienes seleccionado un punto COGO, se
+        usa como primer punto.
+    2.  Selecciona el PRIMER punto y elige el GRUPO de puntos.
+    3.  Selecciona el SEGUNDO punto (define la dirección inicial).
+    4.  Elige el método de conexión:
+        - Distancia: el punto más cercano dentro de un radio
+          (por defecto 50 m).
+        - Angulo: el más cercano que siga la dirección actual
+          (por defecto 45°).
+        - Combinado: ambos criterios a la vez.
+    5.  ¿Usar polilíneas límite? [Sí/No]
+        Si eliges Sí, selecciona polilíneas 2D o 3D. Se resaltan en
+        magenta y ningún tramo podrá cruzarlas. Al terminar recuperan
+        su color y ancho originales.
+    6.  El comando conecta puntos solo. Cuando no encuentra el
+        siguiente, muestra la línea en cian y ofrece:
+        - Manual: eliges el siguiente punto a mano. Si cruza un
+          límite, pide confirmación.
+        - Parametros: cambias la distancia o el ángulo.
+        - Finalizar: dibuja la línea de quiebre definitiva.
+
+    Si un candidato cumple los criterios pero cruza un límite, el
+    comando lo avisa.</pre>
+<span id="AJUSTAPOL3D"></span><span id="AJBKL"></span><h2>22. Comando: AJUSTAPOL3D o AJBKL (Ajustar Líneas de Quiebre)</h2><pre>*   ¿Qué hace?
+    Mueve cada vértice de las polilíneas 3D a la posición exacta
+    (X, Y, Z) del punto COGO más cercano dentro de una tolerancia.
+
+*   ¿Cómo se usa?
+    1.  Escribe AJBKL y define la TOLERANCIA en metros
+        (por defecto 0.25).
+    2.  Selecciona las polilíneas 3D a corregir.
+    3.  Elige los puntos de referencia: [Grupo] o [Manual].
+    4.  Revisa el resumen: vértices ajustados (y cuántos ya
+        coincidían con su punto), distancia promedio y máxima. Los
+        vértices sin punto cercano se listan al final (los primeros
+        30, con su polilínea y coordenadas) y quedan marcados con un
+        círculo y una X rojos en la capa TEMP-BKL-UNADJUSTED.
+
+    Solo se modifican los vértices que cambian de posición; las
+    polilíneas que ya estaban ajustadas quedan intactas.
+
+
+======================================================================
+                           VÍAS Y PERFILES
+======================================================================</pre>
+<span id="ANCHO"></span><span id="ANCHOIR"></span><span id="ANCHOEXPORTAR"></span><span id="ANCHOBORRAR"></span><h2>23. Comandos: ANCHO, ANCHOIR, ANCHOEXPORTAR y ANCHOBORRAR</h2><pre>       (cortos: ANV, ANI, ANX y ANB)
+
+
+*   ¿Qué hacen?
+    Caracterizan el ancho de una vía existente a partir de sus dos
+    bordes. ANCHO mide el ancho transversal a intervalos regulares y
+    compara cada medición con el ancho mínimo objetivo:
+        En planta:  ROJO por debajo del mínimo, VERDE por encima y
+                    MAGENTA donde falta uno de los bordes.
+        En gráfico: escala de rojos por debajo del mínimo (más
+                    oscuro = más grave) y de verdes por encima (más
+                    oscuro = más holgado), con el promedio en azul.
+    Las zonas por debajo del mínimo se listan de la más angosta a la
+    menos angosta. Está pensado para usarse después de procesar la
+    topografía y antes de iniciar el diseño geométrico.
+
+    Cada borde puede estar formado por varias polilíneas: donde no
+    se conoce el borde, basta con cortarlo y continuarlo después. El
+    comando nunca inventa un ancho en esos huecos; los marca en
+    magenta. Las polilíneas de los bordes no se modifican.
+
+*   Cómo mide:
+    Construye un eje aproximado entre los dos bordes y, en cada
+    abscisa, traza la perpendicular a ese eje y la corta con ambos
+    bordes. El ancho es la distancia en planta entre los dos cortes:
+    un ancho transversal real, no la distancia mínima entre
+    polilíneas. Los arcos de los bordes se miden como arcos.
+
+*   ANCHO - ¿Cómo se usa?
+    1.  Escribe ANCHO.
+    2.  Selecciona todos los segmentos del BORDE 1 (uno o varios, en
+        cualquier orden) y presiona Enter. La línea de comandos
+        muestra cuántos segmentos tiene, la longitud con información
+        y el tamaño de cada hueco.
+    3.  Selecciona todos los segmentos del BORDE 2 y presiona Enter.
+    4.  Verifica el conjunto. El dibujo se ajusta para mostrar ambos
+        bordes: el borde 1 en magenta, con una flecha al inicio que
+        indica el sentido del abscisado, el borde 2 en azul y los
+        huecos en gris. Responde:
+        - Si (o Enter): todo está correcto.
+        - Invertir: cambia el sentido del abscisado (no modifica las
+          polilíneas).
+        Si algo está mal, presiona Esc y vuelve a empezar.
+    5.  Ingresa (Enter acepta el valor entre &lt; &gt;, que se recuerda):
+        - Intervalo de medición (ej. 10).
+        - Abscisa inicial: acepta 0, 1250 o 1+250 (también K1+250).
+        - Ancho mínimo objetivo (ej. 6.00).
+        - Ancho de cada franja de color del gráfico (ej. 0.50).
+    6.  Revisa el resumen en la línea de comandos.
+    7.  Haz clic donde quieres la esquina inferior izquierda del
+        gráfico, presiona Enter para ubicarlo automáticamente debajo
+        de la vía, o escribe No para omitirlo.
+
+    Resumen que muestra: ancho promedio (mediana), ancho mínimo y
+    máximo con su abscisa y coordenadas, percentiles 5 y 10, y el
+    porcentaje de mediciones y la longitud por debajo y por encima
+    del mínimo, desglosados por franja.
+
+*   ANCHOIR (ir a las zonas):
+    Lista las zonas del último análisis y hace zoom a la que indiques
+    por su código: BM-n (zonas bajo el mínimo, de la más angosta a la
+    menos), MIN y MAX (ancho mínimo y máximo) y GRAF (el gráfico).
+    Puedes ir a varias seguidas; Enter para salir. Los resultados
+    quedan guardados en el dibujo, así que funciona también después
+    de cerrarlo y volverlo a abrir.
+
+*   ANCHOEXPORTAR (guardar el reporte):
+    Guarda el reporte del último análisis como texto en la carpeta
+    del dibujo, con el nombre &lt;dibujo&gt;_ANCHO_&lt;fecha&gt;-&lt;hora&gt;.txt, y
+    ofrece abrirlo. Contiene el resumen, las zonas bajo el mínimo
+    ordenadas de la más angosta a la menos (abscisas, longitud,
+    ancho mínimo y cuánto le falta para el objetivo), el ancho mínimo
+    y máximo y las abscisas donde no se encontró ningún borde. Si el
+    dibujo no se ha guardado, guárdalo primero para que el reporte
+    quede junto a él.
+
+*   ANCHOBORRAR (borrar resultados):
+    Borra todo lo dibujado por ANCHO (capas ANCHO-*) y los resultados
+    guardados. Pide confirmación. No toca los bordes.
+
+*   Colores en planta:
+        Capa               Color     Significado
+        ANCHO-DEBAJO       Rojo      Más angosto que el mínimo
+        ANCHO-ENCIMA       Verde     Igual o más ancho que el mínimo
+        ANCHO-SIN-BORDE    Magenta   Falta uno de los bordes
+    Cada medición es una línea transversal entre los bordes, rotulada
+    con su abscisa y ancho. Sobre el eje se dibuja una franja
+    continua: roja en las zonas bajo el mínimo (con su código BM-1,
+    BM-2...) y verde en las que lo cumplen. El ancho mínimo y el
+    máximo se marcan con un círculo violeta. El eje queda en gris
+    (ANCHO-EJE).
+
+*   Colores del gráfico (4 franjas a cada lado; ejemplo con mínimo
+    6.00 y franjas de 0.50):
+        Color              Ancho medido
+        Rojo muy oscuro    menos de 4.50   (más de 1.50 bajo el mínimo)
+        Rojo oscuro        4.50 a 5.00     (1.00 a 1.50 bajo)
+        Rojo               5.00 a 5.50     (0.50 a 1.00 bajo)
+        Rojo claro         5.50 a 6.00     (0.00 a 0.50 bajo)
+        Verde claro        6.00 a 6.50     (0.00 a 0.50 sobre)
+        Verde              6.50 a 7.00     (0.50 a 1.00 sobre)
+        Verde oscuro       7.00 a 7.50     (1.00 a 1.50 sobre)
+        Verde muy oscuro   7.50 o más      (más de 1.50 sobre)
+        Magenta            falta uno de los bordes (solo en la barra)
+    Cada franja tiene su capa (ANCHO-GRAFICO-DEBAJO-1 a 4 y
+    ANCHO-GRAFICO-ENCIMA-1 a 4). El reporte y el cuadro de
+    estadísticas muestran el porcentaje y la longitud de las 8. El
+    gráfico incluye la línea roja del mínimo objetivo, la azul del
+    promedio, el mínimo y el máximo rotulados, la barra de
+    CONDICIÓN y el cuadro de estadísticas. La escala horizontal es
+    1:1 y la vertical se exagera sola.
+
+*   Ancho promedio: es la mediana de las mediciones (la mitad de la
+    vía es más angosta y la otra mitad más ancha). Una zona muy
+    ancha, como una intersección, no la mueve. Ejemplo: vía de 7 m
+    con una intersección de 18 m en el 16 % del recorrido:
+        Promedio aritmético   8.53 m   (la intersección lo sube)
+        Mediana               6.94 m   (no cambia)
+    El promedio aritmético y la desviación estándar aparecen en el
+    reporte como referencia.
+
+*   Zona con un solo borde (magenta): no se calcula ningún ancho ahí.
+    Se dibuja una línea magenta desde el borde conocido hasta el eje
+    y el rótulo del borde que falta (FALTA BORDE 1 o FALTA BORDE 2).
+    No entra en las estadísticas.
+
+*   Notas técnicas:
+    - Las abscisas se miden sobre el eje calculado, que empieza donde
+      los dos bordes empiezan a estar enfrentados. Las mediciones
+      caen en múltiplos del intervalo (0+010, 0+020...). Las abscisas
+      se escriben sin la K (0+120, 1+250.50).
+    - El comando ordena solo los segmentos, siguiendo siempre el más
+      cercano, y conserva el sentido en que está dibujada la mayor
+      parte del borde.
+    - Para que el abscisado sea continuo, el eje cruza los huecos
+      con tramos rectos. Esos tramos nunca se usan para medir.
+    - La longitud de cada franja se calcula interpolando dónde el
+      ancho cruza cada límite, así que es más precisa que contar
+      mediciones.
+    - Antes de repetir un análisis sobre la misma vía, ejecuta
+      ANCHOBORRAR para no superponer resultados.
+    - Todo lo dibujado por ANCHO se revierte con un solo DESHACER.
+    - La vista previa de los bordes (paso 4) no regenera el dibujo,
+      así que es inmediata incluso con superficies y corredores.
+
+*   Flujo de trabajo recomendado:
+    1.  Dibuja o extrae los dos bordes como polilíneas (3D, 2D o
+        LWPOLYLINE). Donde no conozcas un borde, córtalo en lugar de
+        suponerlo.
+    2.  Ejecuta ANCHO con un intervalo de 10 m para una primera
+        lectura. Para detallar un sector, repite con 2 a 5 m.
+    3.  Recorre con ANCHOIR las zonas BM en el orden en que aparecen.
+    4.  Guarda el reporte con ANCHOEXPORTAR.</pre>
+<span id="DIVBORDES"></span><span id="DVB"></span><h2>24. Comando: DIVBORDES o DVB (División del Ancho entre Dos Bordes)</h2><pre>*   ¿Qué hace?
+    Dibuja polilíneas 3D entre dos bordes, a una fracción exacta del
+    ancho: la mitad, los tercios o las fracciones que indiques,
+    medidas desde el borde 1. La mitad es la línea equidistante: en
+    cualquier punto, su distancia al borde 1 es igual a su distancia
+    al borde 2. Un tercio está al doble de distancia del borde 2 que
+    del borde 1. La cota se interpola entre los dos bordes, así que
+    la línea sigue también el bombeo o el peralte.
+
+*   ¿Para qué sirve?
+    Con sobreanchos, bermas o bahías, la mitad real se desplaza
+    respecto a cualquier desfase fijo. DIVBORDES la ubica con una
+    tolerancia de 0.5 mm sin medir sección por sección. También sirve
+    para trazar el centro o las líneas auxiliares que separan
+    carriles antes de modular (MODULAPAV).
+
+*   ¿Cómo se usa?
+    1.  Escribe DIVBORDES.
+    2.  Selecciona TODOS los segmentos del borde 1 y presiona Enter.
+        Cada borde puede estar formado por varias polilíneas.
+    3.  Selecciona todos los segmentos del borde 2 y presiona Enter
+        (el borde 1 queda resaltado mientras tanto).
+    4.  Verifica los bordes. La vista se ajusta para mostrarlos: el
+        borde 1 en magenta, el borde 2 en azul y los huecos en gris.
+            Si (Enter)    continúa.
+            Intercambiar  cambia cuál es el borde 1. Solo importa si
+                          las fracciones no son simétricas (ej. 0.25).
+        Si algo está mal, presiona Esc.
+    5.  Indica la división:
+        - Número de partes iguales (Enter acepta el valor entre &lt; &gt;):
+          2 dibuja la mitad; 3, las dos líneas de los tercios; 4, los
+          cuartos, etc.
+        - Opción Fracciones: escribe las fracciones medidas desde el
+          borde 1, separadas por espacio o coma. Acepta decimales o
+          quebrados: 0.25 0.5  o  1/3 2/3.
+    6.  Indica la SEPARACIÓN MÁXIMA entre mediciones (por defecto
+        1.00 m). Además, se mide siempre frente a cada vértice de los
+        dos bordes, así que el inicio y el fin de cada sobreancho o
+        berma quedan captados exactamente.
+    7.  Listo: las polilíneas 3D quedan en la capa DIVISION-BORDES y
+        la línea de comandos muestra cuántas se crearon y su longitud
+        por fracción.
+
+*   Ejemplo:
+    Calzada de 7.00 m con berma de 2.50 m en el borde derecho entre
+    K0+200 y K0+240:
+        - fuera de la berma, la mitad queda a 3.50 m de cada borde;
+        - en la berma, a 4.75 m de cada borde (9.50 / 2);
+        - en las transiciones, la línea pasa de una posición a la otra
+          siguiendo exactamente los bordes.
+
+*   Notas:
+    - Cómo se calcula: se construye un eje entre los bordes; en cada
+      abscisa se traza la perpendicular a ese eje, se cortan los dos
+      bordes y, sobre ese tramo, se busca el punto cuya distancia al
+      borde 1 es la fracción pedida de la suma de distancias a ambos
+      bordes. Las distancias se miden en planta.
+    - En los tramos rectos se quitan los vértices que no cambian la
+      forma de la línea (tolerancia 1 mm).
+    - Donde falta uno de los bordes, la línea se corta y sigue donde
+      vuelven a estar los dos: no se inventa la división. El resumen
+      avisa si ocurrió.
+    - Admite polilíneas 3D, polilíneas 2D y LWPOLYLINE; los arcos se
+      respetan al medir las distancias.
+    - Los bordes originales no se modifican. Todo lo creado se quita
+      con un solo DESHACER.
+    - Usa la misma selección y verificación de bordes que ANCHO.</pre>
+<span id="OFFSET3D"></span><span id="D3D"></span><h2>25. Comando: OFFSET3D o D3D (Desfase 3D con Control de Cota)</h2><pre>*   ¿Qué hace?
+    Crea una polilínea 3D desplazada en planta respecto a la
+    original y calcula la cota de cada vértice según el modo:
+        - Horizontal: desfase en planta conservando la Z de cada
+          vértice.
+        - DeltaZ:     desfase en planta y cota original + dZ.
+        - Pendiente:  desfase en planta y cota según una pendiente
+          transversal (%).
+        - Referencia: desfase en planta y cota tomada de otra
+          polilínea (más un dZ opcional).
+    Reemplaza a D3D, que sigue funcionando como alias: escribir D3D
+    abre este mismo comando. El modo Horizontal hace lo mismo que el
+    D3D anterior, pero el lado se indica con un clic en lugar de una
+    distancia positiva o negativa.
+
+*   ¿Por qué es útil?
+    Genera bordes de calzada, bermas, cunetas, andenes o bordillos a
+    partir de un eje o de otro borde, en una sola operación y con la
+    cota correcta. También sirve para copiar una polilínea en
+    vertical o para transferirle las cotas de otra.
+
+*   ¿Cómo se usa?
+    1.  Escribe OFFSET3D (o D3D).
+    2.  Elige el modo (Enter repite el último usado).
+    3.  Ingresa el parámetro del modo:
+        - DeltaZ:     la diferencia de cota (+ sube, - baja).
+        - Pendiente:  la pendiente en % (+ sube hacia el lado del
+          desfase, - baja). Ej.: -2 para un bombeo del 2 %.
+        - Referencia: selecciona la polilínea de referencia y, si
+          quieres, una diferencia de cota adicional.
+    4.  Ingresa la distancia horizontal del desfase (0 se admite en
+        DeltaZ y Referencia).
+    5.  Selecciona la polilínea a desfasar y haz clic del lado hacia
+        el que se debe desplazar.
+    6.  Puedes seguir seleccionando polilíneas con los mismos
+        parámetros (incluida la que acabas de crear, para encadenar
+        desfases). La opción Deshacer borra el último desfase sin
+        salir del comando. Enter para terminar.
+
+*   Lo que muestra al terminar cada desfase:
+    Número de vértices, rango de cotas original y nueva y rango de
+    diferencias de cota. Avisa si la polilínea tenía arcos, si hay
+    vértices con ángulo muy cerrado o si, en el modo Referencia,
+    algún vértice quedó fuera de los extremos de la referencia.
+
+*   Casos de uso frecuentes:
+    - Borde de calzada desde el eje: modo Pendiente, distancia =
+      medio ancho de calzada, pendiente = -2 (bombeo).
+    - Borde de berma desde el borde de calzada: modo Pendiente con
+      la pendiente de la berma (ej. -4).
+    - Fondo de cuneta: modo DeltaZ con la profundidad (ej. -0.50) y
+      la distancia horizontal al fondo.
+    - Copia vertical (bordillo, muro): modo DeltaZ con distancia 0.
+    - Transferir cotas: modo Referencia con distancia 0. La polilínea
+      conserva su trazado y toma las cotas de la referencia.
+    - Borde que sigue un terreno o diseño existente: modo Referencia
+      con la distancia deseada.
+
+*   Notas técnicas:
+    - El resultado tiene exactamente los mismos vértices que la
+      original, en el mismo orden (también en polilíneas cerradas).
+    - Cada vértice se ubica a la distancia exacta de sus dos tramos
+      (esquina en inglete). En ángulos muy cerrados el vértice se
+      aleja bastante; el comando lo avisa. Un desfase grande hacia el
+      interior de una curva cerrada puede generar bucles.
+    - Modo Referencia: para cada vértice nuevo se busca el punto más
+      cercano en planta sobre la referencia y se interpola su cota.
+      La distancia máxima encontrada se informa al final; si es
+      grande, revisa que elegiste la referencia correcta.
+    - Acepta polilíneas 3D, 2D y LWPOLYLINE. Los arcos se toman como
+      cuerdas. El resultado siempre es una polilínea 3D con la capa,
+      el color y el tipo de línea de la original, en el mismo
+      espacio. La polilínea original no se modifica.
+    - Un DESHACER después del comando revierte todos los desfases de
+      esa ejecución; para quitar solo el último, usa la opción
+      Deshacer dentro del comando.</pre>
+<span id="PERFILPOL"></span><span id="PFP"></span><h2>26. Comando: PERFILPOL o PFP (Perfil desde Polilínea)</h2><pre>*   ¿Qué hace?
+    Crea un perfil de diseño (por composición) a partir de una
+    polilínea dibujada sobre una vista de perfil. Los tramos rectos
+    pasan a tangentes y los arcos a curvas verticales parabólicas por
+    tres puntos (inicio, punto medio del arco y fin).
+
+*   ¿Cómo se usa?
+    1.  Dibuja la rasante como polilínea sobre la vista de perfil
+        (puede tener arcos).
+    2.  Escribe PFP y selecciona la polilínea como en cualquier
+        comando (si te equivocas, Mayús+clic la quita y seleccionas
+        otra); Enter confirma. Queda resaltada y la línea de comandos
+        dice qué se tomó (vértices, longitud y capa).
+    3.  Selecciona la vista de perfil de la misma forma y confirma
+        con Enter; se muestra su nombre y su alineamiento. El
+        resaltado se quita al terminar.
+    4.  Escribe el nombre del perfil (por defecto &quot;&lt;alineamiento&gt; -
+        Rasante&quot;; si ya existe, se numera).
+
+*   Notas:
+    - Las abscisas y cotas se leen de la propia vista (abscisa
+      inicial, datum y exageración vertical incluidos).
+    - Da igual el sentido en que se dibujó la polilínea.
+    - Usa los estilos de perfil y de etiquetas predeterminados del
+      dibujo, y la capa del alineamiento.
+    - Los tramos verticales o que retroceden se omiten con aviso; un
+      arco que no se puede representar como curva vertical se
+      convierte en tramo recto.
+    - Avisa si la polilínea sale del rango del alineamiento.</pre>
+<span id="COPIAPV"></span><span id="CPV"></span><h2>27. Comando: COPIAPV o CPV (Copia de un Perfil a sus Particiones)</h2><pre>*   ¿Qué hace?
+    Copia la configuración de una visualización de perfil ya
+    terminada (ORIGEN) a sus particiones creadas con &quot;Crear marcos
+    de vista&quot; / &quot;Crear planos&quot; (DESTINO). Cada partición queda como
+    un trozo recortado del original: mismas propiedades, pero con
+    las abscisas y cotas de su tramo. Copia:
+    - Estilo de la visualización y sus propiedades generales (capa,
+      color, tipo y escala de línea, grosor, transparencia).
+    - Vista de perfil dividida (Propiedades &gt; Elevaciones): el
+      estilo de cada tramo. No cambia la activación, las cotas de
+      referencia, la altura ni las abscisas de la partición.
+    - Guitarras superiores e inferiores: tipo, estilo, perfiles o
+      alineamientos de referencia, separación, intervalos, rótulos
+      de inicio y fin y escalonado de etiquetas.
+    - Perfiles en la vista: si se dibujan y su estilo en esa vista.
+    - Tuberías y estructuras de redes: si se dibujan y su estilo.
+    - Sombreado de la vista (pestaña Sombreado: corte, relleno...):
+      cada área con su nombre, sus perfiles límite y su estilo. Es
+      opcional (se pregunta en el paso 6).
+    - Grupos de etiquetas de los perfiles (PVI, pendientes,
+      curvas...) con su estilo y sus opciones (filtro o
+      depuración, incrementos, anclaje de cota...). No se copian
+      las abscisas ni el rango de cada grupo.
+    - Etiquetas de estación-cota: crea en cada partición las que
+      caen en su tramo, con el mismo estilo.
+    - Etiquetas movidas a mano en el original: quedan movidas igual.
+    - Dibujos hechos a mano sobre el perfil (líneas, polilíneas,
+      textos, sombreados, bloques, cotas, directrices, notas): se
+      copian a la misma abscisa y cota de cada partición, también
+      si la partición es una vista dividida (ver Notas).
+    - Objetos proyectados: identifica los objetos originales en
+      planta (polilíneas 3D, puntos COGO, líneas características,
+      bloques...), los proyecta en cada partición y les pone el
+      estilo, la capa y el color de la proyección original. Es
+      opcional (se pregunta en el paso 7).
+
+*   ¿Por qué es útil?
+    Al dividir un perfil largo en planos, Civil 3D crea las
+    particiones con la configuración por defecto: sin guitarras,
+    etiquetas, proyecciones ni dibujos. Con COPIAPV basta con
+    configurar el original y ejecutar un comando.
+
+*   ¿Cómo se usa?
+    1.  Guarda el dibujo antes de ejecutarlo.
+    2.  Escribe COPIAPV.
+    3.  Selecciona la visualización de ORIGEN (la ya configurada) y
+        presiona Enter. Debe quedar una sola: si seleccionaste otra,
+        quítala con Mayús+clic antes de Enter.
+    4.  Selecciona las visualizaciones de DESTINO (las particiones)
+        y presiona Enter. Se pueden seleccionar todas de una vez; si
+        el origen queda dentro de la selección, se ignora.
+    5.  Responde si copias también los dibujos hechos sobre el
+        perfil [Si/No] (Enter = Si).
+    6.  Responde si copias también el sombreado de la vista (corte,
+        relleno) [Si/No] (Enter = Si). Con No, el sombreado de las
+        particiones queda como esté.
+    7.  Si el origen tiene objetos proyectados, responde si los
+        proyectas también en las particiones [Si/No] (Enter = Si).
+        Con No no se proyecta nada ni se abre el cuadro del paso 9,
+        y las proyecciones que ya tengan las particiones no se
+        tocan.
+    8.  Responde si guardas el reporte en COPIAPV.txt [Si/No]
+        (Enter = No). El reporte se muestra igual en la línea de
+        comandos; el archivo solo es para guardarlo si lo necesitas.
+    9.  Si respondiste Si en el paso 7, se abre el cuadro de Civil
+        3D &quot;Proyectar objetos en visualización de perfil&quot;: elige el
+        estilo y la opción de elevación (Superficie u otra) y
+        acepta. Solo cuentan las particiones en cuyo tramo cae algún
+        objeto proyectado del original. Si Civil 3D acepta varias
+        visualizaciones en el mismo comando, el cuadro sale una vez
+        para todas; si no, sale en cada una. El aviso de objetos
+        fuera de los límites solo se contesta la primera vez.
+    10. La línea de comandos muestra qué se copió en cada partición.
+        Civil 3D crea las proyecciones al terminar COPIAPV; justo
+        después, solo, se les da el estilo, la capa y el color del
+        original, y el reporte termina con &quot;COPIAPV, al terminar&quot;:
+        cuántos objetos quedaron proyectados en cada partición.
+        Si respondiste que sí, el mismo reporte queda en COPIAPV.txt,
+        en la carpeta del dibujo.
+
+*   Notas:
+    - Esc cancela. En las preguntas, sale sin cambiar nada. Durante
+      la copia (barra de progreso abajo), se detiene al terminar la
+      partición en curso: si aún no había guardado cambios, el
+      dibujo queda igual; si ya los había guardado, lo avisa y
+      basta escribir U para deshacer todo lo que hizo COPIAPV.
+    - No se copia a propósito el rango de abscisas y de cotas de
+      cada partición (lo ajusta &quot;Crear planos&quot;) ni los datos de la
+      vista dividida distintos del estilo.
+    - Si una partición tiene otra escala horizontal o exageración
+      vertical, las líneas y polilíneas a mano se ajustan punto a
+      punto; los textos, bloques, círculos y cotas conservan su
+      tamaño y van a la abscisa y cota de su punto de inserción. Lo
+      dibujado dentro de las guitarras sigue a las guitarras.
+    - Vista dividida (Propiedades &gt; Elevaciones): en cada tramo la
+      rejilla tiene otra cota de referencia, así que la misma cota
+      queda a otra altura según la abscisa. COPIAPV lee los tramos
+      de cada partición (y del original, si también está dividido)
+      y lleva cada punto con la cota de referencia del tramo de su
+      abscisa. Una línea o polilínea que pasa de un tramo a otro se
+      quiebra en ese punto con un salto vertical, como el perfil.
+      Una línea que necesita el quiebre se cambia por una polilínea
+      con las mismas propiedades.
+    - Líneas y polilíneas: se copia solo lo que cae en el tramo de
+      la partición; lo que pasa de su borde se recorta (si una
+      polilínea sale y vuelve a entrar, queda en varias). Los tramos
+      en arco no se recortan: van enteros si un extremo cae en el
+      tramo.
+    - Textos, bloques, círculos, cotas y notas: van a la partición
+      en cuyo tramo cae su punto de inserción. Los sombreados van
+      completos a toda partición que tocan.
+    - Las etiquetas movidas conservan su separación del punto de
+      anclaje. Las de un tramo de rasante cortado por el borde de la
+      partición se anclan en otro punto y quedan en su posición
+      normal.
+    - Sombreado: la partición queda con las mismas áreas que el
+      original. Las que tengan el mismo nombre se reemplazan y las
+      que el original no tiene se quitan (solo si todas se copiaron
+      bien). Los perfiles límite se buscan por nombre en el
+      alineamiento de la partición. Revisa que corte y relleno no
+      queden invertidos; si algo falla, el reporte dice el motivo.
+    - Civil 3D no deja proyectar por programa: COPIAPV usa su
+      comando, por eso su cuadro aparece en cada partición en cuyo
+      tramo hay objetos. Civil 3D crea las proyecciones al terminar
+      COPIAPV; el reporte termina con &quot;COPIAPV, al terminar&quot;:
+      cuántas quedaron en cada partición, ya con el estilo del
+      original.
+    - Al terminar recalcula cada partición (como Propiedades &gt;
+      Aceptar): no hace falta abrir sus propiedades.
+    - Si cambias el original, vuelve a ejecutar COPIAPV: los dibujos
+      copiados antes se reemplazan (llevan la marca interna
+      &quot;COPIAPV&quot;) y solo se proyecta lo que falte. No uses esas
+      copias como origen de otra copia.</pre>
+<span id="ELEVSECCIONES"></span><span id="EVS"></span><h2>28. Comando: ELEVSECCIONES o EVS (Elevaciones de Vistas de Sección)</h2><pre>*   ¿Qué hace?
+    Cambia a la vez el rango de elevaciones (mínima y máxima) de
+    varias vistas de sección ya creadas, sin ir una a una en sus
+    propiedades ni pasar por el grupo de secciones. Solo toca el
+    rango de elevaciones: estilo, desfases, bandas y lo demás quedan
+    igual.
+
+*   ¿Cómo se usa?
+    1.  Selecciona las vistas de sección (antes de escribir el
+        comando o cuando las pida: ventana, captura o TODO; solo se
+        toman vistas de sección) y escribe ELEVSECCIONES.
+    2.  En la ventana elige cómo quedan:
+        - Mismo rango para todas: escribe la mínima y la máxima. Al
+          abrir se propone un rango que abarca a todas.
+          &quot;Copiar de una vista...&quot;: la ventana se cierra, haces clic
+          en la vista de sección que ya tiene las elevaciones que
+          quieres y vuelve con su mínima y su máxima escritas (como
+          COPIAPV, pero solo las elevaciones).
+        - Misma altura para todas: cada vista queda con la altura
+          indicada, en su sitio: desde su mínima actual o centrada en
+          su rango actual. La mínima se redondea hacia abajo a
+          múltiplos del valor indicado (1 por defecto; 0 = sin
+          redondear). Útil para que todas las secciones de un plano
+          tengan el mismo alto.
+        - Volver al rango automático.
+    3.  La lista muestra cada vista (por abscisa), su rango actual y
+        cómo quedará; abajo, cuántas cambian. Acepta.
+    4.  La línea de comandos dice cuántas se cambiaron y cuántas ya
+        estaban así (esas no se tocan). U deshace todo el comando.
+    En la cinta: panel Vías y perfiles, desplegable VISTAS (junto a
+    COPIAPV).
+
+*   Notas:
+    - Misma altura parte del rango actual de cada vista: si tienen
+      rangos manuales viejos, primero vuelve al automático y luego
+      aplica la altura.
+    - Si una vista cambia de alto, la presentación del grupo de
+      secciones puede necesitar acomodarse (sus hojas no se mueven
+      solas).
+    - Los valores de la ventana se recuerdan durante la sesión.
+    - Para ir rápido solo se modifican las vistas que cambian, y en
+      ellas solo el valor que cambia (cada cambio hace que Civil 3D
+      recalcule la vista).
+
+
+======================================================================
+                        PAVIMENTOS: MODULACIÓN
+======================================================================
+
+Modula losas de concreto en tramos e intersecciones, las numera y las
+clasifica por su relación largo/ancho según el criterio INVIAS
+(1.00 &lt;= L/A &lt;= 1.30). Cada losa es una polilínea cerrada que guarda
+sus datos dentro del dibujo para exportar la cartera.
+
+Cada losa guarda además una DESCRIPCIÓN: CARRIL, CARRIL CON
+SOBREANCHO, SOBREANCHO, BERMA, TRANSICION u otra escrita a mano. Sale
+en la cartera y define el color del número de la losa.
+
+Las losas sin todos sus datos (por ejemplo, de dibujos antiguos) se
+leen, exportan y editan sin problema: al exportar o actualizar se
+completan solas los datos que les falten. Las que no tienen
+descripción se toman como TRANSICION (bocas y aletas de
+intersecciones) o CARRIL (las demás).
+
+Todos los comandos de pavimentos siguen MODULACION v5.4.</pre>
+<span id="MODULAPAV"></span><span id="MPV"></span><h2>29. Comando: MODULAPAV o MPV (Modulación de Vías y Franjas)</h2><pre>*   ¿Qué hace?
+    Modula con losas una vía o una franja entre dos bordes. Solo
+    pide el ANCHO total estimado y el NÚMERO DE CARRILES: la
+    longitud de las losas, el ancho máximo y la junta central se
+    calculan solos. Con la extensión Completa llena con losas TODO
+    lo que encierran los dos bordes, cerrados con rectas entre sus
+    extremos, incluidos los radios de empalme con una vía existente.
+    Sirve también para bermas, andenes, ciclorrutas y franjas
+    especiales (antes MODULAFRANJA): si el eje queda por fuera de
+    los bordes, solo da el abscisado y se pide la descripción.
+
+    Orden de las líneas desde el eje:  EJE &gt; BORDE &gt; SOBREANCHO &gt; BERMA
+
+*   ¿Cómo se usa?
+    1.  Escribe MODULAPAV.
+    2.  Selecciona el EJE y los dos BORDES (en cualquier orden y
+        dibujados en cualquier sentido), confirmando cada uno con
+        Enter. El eje puede ser un alineamiento de Civil 3D.
+    3.  Selecciona las líneas de SOBREANCHO y de BERMA (a cualquier
+        lado), o Enter si no hay.
+    4.  Selecciona las juntas longitudinales que deban respetarse
+        (opcional): las demás se calculan con el número de carriles.
+    5.  Confirma la ABSCISA DEL INICIO DEL EJE. Si el eje es un
+        alineamiento, se propone su abscisa inicial.
+    6.  Elige la EXTENSIÓN (se recuerda la última):
+        - Completa (Enter): todo el polígono entre los bordes. Las
+          rectas que unen sus extremos hacen de borde de la vía
+          existente: las losas de los radios de empalme se recortan
+          con ellas y ninguna zona queda sin losa.
+        - Abscisas: de una abscisa a otra del eje (clic sobre el
+          eje con osnap, opción &quot;Abscisa&quot; para escribirla, o Enter
+          para el extremo); las juntas extremas son normales al eje.
+    7.  Indica el NOMBRE del tramo.
+    8.  Indica el ANCHO total estimado (Enter = el medido entre los
+        bordes; el comando muestra de cuánto a cuánto varía) y el
+        NÚMERO DE CARRILES (Enter = ancho / 3.5 m, redondeado). En
+        una franja (berma, andén) usa 1. Las zonas más anchas o más
+        angostas que el ancho estimado se ajustan solas.
+    9.  ¿Ingresar las dimensiones manualmente? Enter = No. Con Sí se
+        piden: la distribución de juntas (solo con Abscisas: Optima,
+        Igual o Fija), la longitud máxima y la mínima, el ancho
+        máximo (Enter = una losa por franja), la junta central
+        (Auto, Eje o Libre), la división del ancho (Iguales o
+        Paralelas, solo con Abscisas) y la flecha. Los valores
+        propuestos son los automáticos.
+    10. Si hay sobreancho o berma, elige si son Independientes o
+        Integrados (ver abajo). En una franja, elige la descripción
+        (por defecto BERMA; se recuerda la última).
+    11. Indica el NÚMERO inicial de losa.
+
+*   Dimensiones automáticas:
+    Con el ancho de carril (ancho estimado / carriles):
+    - Longitud de losa entre min(2.00 m, 0.75 x carril) y
+      min(4.50 m, 2.2 x carril). El rango es amplio para que en cada
+      zona se elija la longitud que deja L/A entre 1.00 y 1.30; con
+      carriles de 3.00 m va de 2.00 a 4.50 m. Con una longitud fija
+      de 2.50 m en carriles de 3.00 m, L/A = 0.83: casi todas las
+      losas salían irregulares.
+    - Ancho máximo: 1.3 carriles (REL_MAX; sin pasar 4.50 m). Donde
+      la franja se abre, la losa crece hasta ahí sin dividirse y
+      sigue regular; con un tope mayor, los empalmes se partían en
+      piezas pequeñas y triangulares.
+    - Junta central: se prueban dos variantes y se elige la de menos
+      losas irregulares, grandes, pequeñas (menos de 2 m2) y
+      triangulares (si empatan, la del eje). Así los empalmes quedan
+      en filas de piezas grandes con los vértices coincidentes, no
+      en abanicos de triángulos:
+        Eje:   el eje es la junta longitudinal central.
+        Libre: la junta se reparte entre los bordes. Donde la
+               calzada no está centrada en el eje (abocinamientos de
+               un empalme, ensanches de un lado) da mejores losas; en
+               el resto coincide con el eje.
+      El resumen dice cuál se usó y cómo quedó la otra.
+    El resultado no depende del sentido en que se dibujaron las
+    líneas.
+
+*   Extensión Completa (empalmes):
+    La vía se modula como tramo, con el eje y las líneas
+    prolongados, y se corta con el polígono de los bordes. Si una
+    esquina queda fuera (juntas extremas inclinadas), el tramo se
+    alarga por ese extremo y se vuelve a calcular. Los recortes
+    pequeños se unen a la losa vecina, y la losa de la punta de un
+    radio que llega tangente al borde existente sigue el contorno
+    hasta la punta. Ninguna junta termina contra el costado de otra
+    losa: donde una junta moriría así, su extremo se corre en
+    diagonal hasta la esquina existente más cercana de esa losa (las
+    dos losas de la junta quedan como trapecios) o, si no se puede,
+    las dos losas se unen. Las losas de los empalmes suelen salir
+    irregulares (con refuerzo) por la forma del abocinamiento. El
+    resumen da la cobertura del polígono, que debe ser 100 %.
+    Ejemplo (vía de 375 m y 6.00 m, 2 carriles, radios de empalme
+    en los dos extremos): 237 losas, 218 regulares, cobertura
+    100 %, en unos 9 s; las 19 irregulares están en los empalmes,
+    todas de cuatro lados y de 2 m2 o más, con los vértices
+    coincidentes y sin juntas que mueran contra otra losa. Con
+    longitud fija de 2.50 m salían 286 irregulares de 302 y
+    quedaban unos 15 m2 sin losa en los radios.
+
+*   Descripción de las losas:
+    Con sobreancho Integrado, las losas del carril son CARRIL aunque
+    lleguen hasta el sobreancho. Con Independiente, la descripción
+    sale de la línea que cierra la losa por fuera:
+        borde       -&gt; CARRIL
+        sobreancho  -&gt; SOBREANCHO
+        berma       -&gt; BERMA
+    Donde el sobreancho mide menos de 0.60 m en ambas juntas (por
+    ejemplo, al arranque de la transición), se integra a la losa del
+    carril: CARRIL CON SOBREANCHO. Donde el sobreancho no tiene ancho,
+    no se genera losa. Donde el borde del carril reaparece, su punto
+    se agrega a la losa vecina para que los vértices coincidan.
+
+*   Resultado:
+    Al final se muestra un resumen con el tramo en abscisas, la
+    cantidad de losas regulares e irregulares, la cantidad por
+    descripción y el área total. Si un borde termina antes que el
+    tramo, se prolonga virtualmente hasta 5 m; si falta más, el
+    resumen avisa en cuántos intervalos.
+
+    Vértices compartidos: las losas vecinas tienen exactamente los
+    mismos vértices. Los puntos que quedan a menos de 5 mm (SOLDAR)
+    se unen en uno solo, y si una junta llega al lado de otra losa
+    (por ejemplo, donde empieza un sobreancho), ese punto se agrega
+    también a la vecina. Así se pueden unir o editar losas sin
+    huecos ni traslapos.
+
+    Dirección de las juntas transversales: cada junta sale
+    perpendicular al eje y, en cada franja, sigue perpendicular a
+    esa franja (a la bisectriz de sus dos líneas): si las líneas son
+    paralelas al eje es la misma recta de siempre; donde una franja
+    se abre o se cierra (ensanches, bahías, el eje por el centro de
+    una calzada que se ensancha), la junta se quiebra un poco en la
+    junta longitudinal y las losas de esa franja salen casi
+    rectangulares en lugar de en abanico. La dirección del eje se
+    toma entre 2.5 m antes y 2.5 m después (SUAVE_JUNTA): en una
+    curva es la misma perpendicular; si el eje es una polilínea con
+    un quiebre brusco, el giro se reparte en esos 5 m y las juntas
+    vecinas no se cruzan (antes podían cruzarse y dar losas torcidas
+    o traslapadas). El resumen avisa si el eje tiene quiebres de
+    más de 10° (QUIEBRE_EJE), con su distancia desde el inicio, y si
+    alguna losa se cruza a sí misma (casi siempre por una línea con
+    una vuelta o un zigzag): revise el dibujo en esos puntos.
+    Cerca de los quiebres (del eje o de un borde, 20 m a cada lado:
+    VENT_QUIEBRE) la dirección se prueba tomada en 2.5, 6 y 12 m
+    (SUAVES_JUNTA): con más distancia las juntas giran más despacio
+    y un ensanche grande de un solo lado queda en losas casi
+    rectangulares. Cada zona se queda con la que da más losas
+    regulares, menos irregulares y ninguna de más de 4.50 m, y
+    fuera de las zonas sigue en 2.5 m (ver &quot;Modulación óptima&quot;:
+    la condición se elige por tramos). En una vía sin quiebres no
+    cambia nada; con quiebres el cálculo tarda más.
+
+    Lado de cada losa: IZQ, DER o CENTRO. Los carriles se numeran
+    desde el eje hacia afuera cuando hay varios por lado (IZQ_1,
+    IZQ_2...); sobreanchos y bermas llevan solo el lado.
+    - CENTRO es solo la losa que el eje atraviesa de verdad: le
+      deja al menos el 20 % de su ancho a cada lado. La que el eje
+      apenas roza (junta central libre corrida unos centímetros del
+      eje, carril que se aleja del eje en un ensanche) es del lado
+      en que queda la mayor parte.
+    - El lado se mide en cada losa, con la posición de sus juntas
+      en ese tramo, no con la posición media de la junta en toda la
+      vía.
+    - En los empalmes, una pieza recortada o unida que quedó del
+      otro lado del eje (o que lo cruza) toma el lado que le toca
+      por su posición: IZQ, DER o CENTRO, sin número de carril.
+    - Las losas ya dibujadas conservan el lado con que se crearon:
+      para corregirlo, vuelve a modular el tramo (o cambia el lado
+      con AGREGALOSA).
+
+*   Ancho máximo:
+    Para vías anchas en las que una losa por carril queda demasiado
+    ancha. Cada franja entre dos líneas vecinas (eje, bordes, juntas
+    internas, sobreanchos, bermas) que supere el ancho máximo se
+    divide buscando la mayor cantidad de losas REGULARES:
+    1.  Ancho normal de la franja: el que más se repite a lo largo
+        del tramo (no el mayor ni el menor).
+    2.  Reparto del ancho normal: partes iguales (ancho normal /
+        ancho máximo, redondeado hacia arriba) si así las losas salen
+        regulares. Si salen irregulares, losas regulares del mismo
+        ancho y un sobrante del lado del borde que varía, cuando así
+        hay más losas regulares.
+        Ejemplo: franja de 8.10 m, largo 4.00 m, ancho máximo
+        4.00 m. En partes iguales serían 3 losas de 2.70 m, todas
+        irregulares (L/A = 1.48). Salen 2 losas de 3.14 m (L/A =
+        1.27, regulares) y un sobrante de 1.82 m.
+    3.  Las juntas son paralelas al borde estable de la franja (el
+        eje, o el borde que no se mueve).
+    4.  Donde el ancho cambia (curvas con sobreancho, bahías,
+        angostamientos), en cada junta transversal se comparan estas
+        formas de repartirlo:
+        - Repartir el cambio entre TODAS las losas de la franja, que
+          crecen o se achican un poco por igual (las juntas siguen el
+          borde suavemente).
+        - Conservar las losas interiores y ajustar solo la exterior;
+          si se abre mucho, aparece una LÍNEA DE DESFASE al mismo
+          paso de las losas, que empieza donde hace falta y se cierra
+          donde el ancho vuelve a ser normal. Lo que queda por fuera
+          se describe como SOBREANCHO.
+        - En curva, filas PROPORCIONALES al largo de sus losas: más
+          angostas del lado de adentro (donde las losas son más
+          cortas) y más anchas del de afuera, para que todas queden
+          con la misma L/A. Sirve en curvas cerradas con franjas
+          anchas, donde con filas iguales las de adentro quedan
+          cortas y las de afuera largas.
+    5.  Se elige, a lo largo de todo el tramo, la sucesión que da más
+        losas REGULARES, con menos losas y con juntas que cambian poco
+        de una junta transversal a la siguiente (sin saltos ni
+        zigzag). La L/A se evalúa con el largo real de cada losa a
+        su distancia del eje: en una curva, las losas del lado de
+        afuera son más largas que las de adentro. Un sobrante pequeño
+        se suma a las losas vecinas en lugar de cortarse aparte, y
+        una losa apenas fuera del rango se prefiere a una tira
+        angosta a lo largo del borde.
+        Nunca queda una losa de menos de 0.60 m ni una que pase el
+        ancho máximo.
+        Ejemplo: eje y bordes a 7.30 m, largo 4.00 m, ancho máximo
+        4.00 m: 2 losas de 3.65 m por lado. Si en una curva el borde
+        se abre a 7.80 m, las 2 losas pasan a 3.90 m (siguen
+        regulares); si se abre a 8.50 m, ya no caben en 2 de 4.00 m y
+        se agrega una junta.
+    Las juntas nunca terminan contra el costado de otra losa (sin
+    juntas en T). El resumen dice cuántas juntas se agregaron. Las
+    franjas que no superan el ancho máximo (bermas, sobreanchos) no
+    cambian.
+    Como una losa es regular con L/A entre 1.00 y 1.30, con largo
+    L es regular si su ancho está entre L / 1.30 y L (con largo
+    4.00 m: de 3.08 a 4.00 m). Si el largo de losa es menor que el
+    ancho de los carriles, la división puede dar más losas (más
+    angostas) para que salgan regulares: elige el largo pensando en
+    el ancho que quieres.
+
+*   Losas grandes:
+    Con ancho máximo, una losa que queda de más de 4.50 m (DIM_MAX)
+    de lado, de largo o de ancho (en las esquinas de una bahía, en
+    el abanico de un ensanche) se parte con una junta nueva. La
+    junta nace en un vértice que ya existe (por ejemplo, el quiebre
+    del eje o una esquina del borde) y atraviesa la columna de
+    losas hasta el borde libre o hasta otro vértice existente: cada
+    losa que cruza se divide y el punto nuevo lo comparten las dos
+    vecinas, así que no quedan juntas en T. Se prueban varias
+    direcciones y se elige la que deja menos losas grandes y menos
+    irregulares; una losa muy grande se parte en varios pasos.
+    Nunca deja piezas de menos de 0.60 m ni astillas (ancho medio
+    de al menos 0.60 m). El resumen dice cuántas juntas agregó; las
+    losas que no se pudieron partir siguen en el aviso de losas de
+    más de 4.50 m. Sin ancho máximo (una losa por franja) no se
+    parte ninguna.
+
+*   Tramo sin losas:
+    El resumen avisa de cada tramo de abscisas (de más de 0.50 m)
+    que quedó sin losas: allí las juntas transversales no
+    encontraron las líneas (una línea que no llega, que está
+    partida en varias piezas o que se devuelve).
+
+*   Modulación óptima (distribución Optima):
+    Evita la prueba y error con la longitud y el ancho de las losas.
+    Por defecto los LÍMITES salen del ancho de carril (ver
+    &quot;Dimensiones automáticas&quot;); con dimensiones manuales los fijas
+    tú: largo mínimo = el ancho de losa en las zonas normales; largo
+    máximo = 1.30 x el ancho máximo, sin pasar 21 a 24 veces el
+    espesor ni 4.50 m (ver &quot;Recomendaciones de Modulación&quot;). El
+    programa busca dentro de ellos:
+    1.  La separación de las juntas transversales cambia a lo largo
+        del tramo (programación dinámica cada 0.10 m): donde las
+        losas son anchas (curvas con sobreancho) se separan más, y
+        donde son angostas, menos, para que L/A quede en el rango.
+        Ninguna losa pasa la longitud máxima ni queda por debajo de
+        la mínima.
+    2.  Con esas juntas se divide el ancho (ver &quot;Ancho máximo&quot;).
+    3.  Compara la modulación con juntas iguales a la longitud
+        máxima y dos modulaciones óptimas, completas, y se queda con
+        la de menos losas irregulares. Una losa irregular pesa como
+        10 losas de más, para no llenar el tramo de losas pequeñas
+        por ganar una regular.
+    4.  Realimentación: con las filas que salieron (las juntas
+        longitudinales reales, no un reparto estimado), las juntas
+        transversales se vuelven a calcular y se modula de nuevo. Se
+        repite con la mejor mientras mejore (hasta 6 vueltas:
+        VUELTAS_REALIM). En curvas cerradas es lo que más ayuda: las
+        juntas transversales se acercan donde las filas de afuera
+        quedaban largas y las de adentro cortas.
+    5.  Condición por tramos: la vía no tiene que usar la misma
+        condición (juntas iguales u óptimas, estimación del reparto,
+        dirección de las juntas) de punta a punta. Se divide en
+        ventanas de 25 m (sin cortar las zonas de quiebre) y cada
+        tramo toma la condición que mejor le va, con un castigo por
+        cada cambio para no fragmentar la vía. En cada cambio, la
+        última junta de un tramo y la primera del siguiente quedan a
+        una separación permitida y la vía se modula COMPLETA con esa
+        sola lista de juntas: las losas vecinas siguen compartiendo
+        todos sus vértices (no hay juntas en T ni saltos en el
+        cambio).
+    6.  De las tres mejores se parten las losas de más de 4.50 m y
+        se elige la que queda mejor.
+    El resumen muestra la separación mínima y máxima que usó. En la
+    vía de prueba (1.3 km con quiebres) tarda unos 35 a 50 s; sin
+    quiebres, menos.
+    Resultado en la vía de prueba (franja, largo = ancho
+    máximo): losas irregulares de 30 a 17 (L 3.50 m), de 36 a 24
+    (L 3.00 m) y de 50 a 33 (L 2.85 m); con L 3.50 m y ancho máximo
+    4.50 m, de 64 a 19. En la curva más cerrada quedan 3
+    irregulares donde había 9.
+    Ejemplo (vía de 1.45 km con sobreanchos, dos losas por lado de
+    2.00 m en tangente): con longitud entre 2.14 y 2.85 m y ancho
+    máximo 2.80 m sale 98 % de losas regulares; con longitud
+    fija de 2.50 m y ancho máximo 2.50 m salían el 94 %.</pre>
+<span id="MODULAFRANJA"></span><span id="MFR"></span><h2>30. Comando: MODULAFRANJA o MFR (Losas entre Dos Bordes)</h2><pre>*   ¿Qué hace?
+    Ahora es parte de MODULAPAV: escribir MODULAFRANJA o MFR abre
+    MODULAPAV. Para una franja (berma, andén, ciclorruta, franja
+    especial) selecciona el eje de referencia y los dos bordes de la
+    franja: como el eje queda por fuera, solo da el abscisado y la
+    dirección de las juntas, y se pide la descripción (por defecto
+    BERMA). La división Paralelas (juntas paralelas a un borde) está
+    en las dimensiones manuales, con la extensión Abscisas.</pre>
+<span id="MODULACRUCE"></span><span id="MCR"></span><h2>31. Comando: MODULACRUCE o MCR (Modulación de Intersecciones)</h2><pre>*   ¿Qué hace? (esquema recomendado)
+    - La calzada principal se modula con juntas perpendiculares a su
+      eje, y cada brazo de la vía secundaria con juntas
+      perpendiculares al suyo (también en cruces esviados). Las
+      juntas transversales del cruce nacen donde los bordes y juntas
+      de la secundaria llegan al borde de la principal, así los
+      vértices coinciden.
+    - Cada tramo entre juntas (los extremos del contorno, el final de
+      cada radio, los bordes de la otra vía) se divide en losas
+      iguales que salgan REGULARES con el ancho de los carriles de esa
+      vía, con la longitud más cercana a la indicada. Así no quedan
+      losas largas junto a los radios.
+    - Cada esquina de los radios se divide con UNA junta radial: la
+      línea que va del centro del arco al vértice donde se cruzan los
+      bordes de las dos vías.
+    - Continuidad de juntas: donde empieza y termina cada curva, la
+      vía vecina lleva una junta transversal, y las juntas de las
+      losas vecinas se continúan dentro de la esquina hasta la curva
+      o la junta radial.
+    - Juntas contra las curvas: una junta debe llegar a la curva casi
+      perpendicular (radial). Si seguida recta la cortaría en menos de
+      60° (ANG_CURVA), se quiebra en el borde de la vía y sigue radial
+      hasta la curva. Así se evitan los cortes agudos que las guías de
+      modulación de intersecciones marcan como no recomendables.
+    - Juntas de expansión: en TODAS las entradas (los dos lados de la
+      principal y cada brazo de la secundaria; en Empalme, la vía que
+      llega) se dibuja una junta de expansión (aislamiento) al final
+      de los radios, en la capa LOSAS_JUNTA_EXPANSION (línea gruesa):
+      la junta transversal más alejada del cruce donde termina una
+      curva. La intersección se modula solo hasta esas juntas; lo que
+      el contorno tenga más allá es de los tramos (también la parte
+      de una esquina que pase la junta). Si la curva termina fuera
+      del contorno, la junta va en el frente del contorno y la punta
+      de la curva que sobresale sí se modula (se une a una losa
+      vecina). El resumen da la abscisa de cada una (en la principal,
+      sobre su eje; en los brazos, la distancia desde el eje de la
+      principal), para que los tramos de MODULAPAV empiecen o
+      terminen justo ahí.
+    - Empalme: la junta de expansión va del lado de las aletas (las
+      curvas de ampliación), es decir, del lado por donde llega la
+      vía, y no del lado de la vía existente. Las aletas se cortan
+      en el borde de la vía que llega sin dejar franjas de ancho
+      nulo cuando el contorno coincide con ese borde.
+    - Piezas pequeñas: se unen primero a una vecina irregular (las
+      losas regulares de la grilla no se dañan) y la unión no pasa
+      de 4.50 m (DIM_MAX) ni agranda a una vecina que ya lo pasaba.
+      Si ninguna vecina sirve así, se une a la irregular que menos
+      crece; a una regular solo se le une una astilla de menos de
+      0.5 m2. Si aun así no hay con cuál, queda en LOSAS_REVISAR.
+    - Sin juntas en T: al final se revisan todas las losas. Si el
+      vértice de una losa queda en medio del lado de su vecina (la
+      junta &quot;muere&quot; contra otra losa), se corrige así, en orden:
+        1. Si la esquina de la vecina está a 0.30 m o menos, el
+           vértice se lleva a esa esquina (AJUSTE_T).
+        2. Si no, la junta se continúa en línea recta a través de la
+           vecina hasta su otro lado (y así sucesivamente hasta el
+           contorno o un vértice existente).
+        3. En las piezas de esquina, si seguir recto deja una
+           astilla, la junta se quiebra hasta 45° para llegar a la
+           curva.
+        4. Si nada de eso sirve, el vértice se lleva a la esquina
+           vecina aunque la junta gire (hasta 30°, GIRO_MAX_T).
+      En una celda de la grilla solo se continúan juntas paralelas a
+      sus lados (nunca diagonales). Si en algún caso raro ninguna
+      opción sirve, el vértice queda unido a la vecina, esas losas
+      pasan a la capa de revisar y el resumen lo indica.
+    - Cruce esviado (Cruz): se prueban dos esquemas y se usa el que
+      deja menos piezas a revisar, menos ángulos agudos y menos losas
+      irregulares: (a) juntas perpendiculares a la principal donde
+      cada línea de la secundaria llega a cada borde (como dos T), o
+      (b) las líneas de la secundaria cruzando la principal como
+      juntas oblicuas. En ambos, la primera losa de cada brazo es un
+      trapecio apoyado en el borde de la principal.
+    - Fusiona las losas muy pequeñas con su vecina de la misma zona.
+      Las piezas que siguen siendo muy pequeñas o delgadas (puntas de
+      los radios, astillas de las esquinas) se unen a la vecina con la
+      que comparten el lado más largo, en vez de quedar sueltas para
+      revisar. La unión conserva todos los vértices comunes (sin
+      juntas en T).
+    - Vértices compartidos: al final, los vértices de losas vecinas
+      que quedan a menos de 5 mm (SOLDAR) se unen en un solo punto,
+      y se quitan las &quot;espigas&quot; (lados que van y vuelven sobre sí
+      mismos). Todas las losas vecinas comparten exactamente sus
+      vértices.
+    - Piezas de esquina y triángulos: al final, cada triángulo o
+      pieza chica (menos del 60 % de una losa normal) que no sea una
+      losa regular se une a la vecina que forme la losa más compacta,
+      siempre que el resultado no pase de 1.5 veces la longitud de
+      losa ni de DIM_MAX (4.50 m), no sea más del doble de largo que
+      de ancho y no tenga esquinas interiores. Se prefiere unirla a
+      una losa irregular antes que dañar una regular. Si la pieza no
+      cabe entera en ninguna vecina (la cuña larga donde la curva
+      sale tangente al borde, típica de los cruces muy esviados), se
+      corta prolongando las juntas que llegan a sus vértices y cada
+      parte se une a su vecina. Así quedan menos losas, sin
+      triángulos sueltos ni astillas.
+    - Regular: losa de 4 lados casi rectangular (ángulos de 75° a
+      105°, para admitir el leve esviaje de un cruce casi recto) con
+      L/A en el rango. En el centro del cruce (entre los bordes de
+      las dos vías) no hay una dirección de &quot;largo&quot;: su L/A es el lado
+      mayor sobre el menor. Las esquinas de los radios siempre son
+      irregulares.
+    - Muestra el porcentaje de cobertura y avisa si alguna losa
+      tiene una esquina de menos de 40° en una junta (ANG_AGUDO):
+      revísela.
+
+*   ¿Cómo se usa?
+    1.  Escribe MODULACRUCE y elige el tipo:
+        - T: vía principal continua con una boca secundaria.
+        - Cruz: vía principal continua con bocas a ambos lados.
+        - Empalme: vía modulada que llega a una vía existente con
+          curvas de ampliación. No se generan losas en la vía
+          existente. En Empalme elige además el método (se
+          recuerda):
+          Tramo (Enter, recomendado): ver &quot;Empalme por tramo&quot;.
+          Grilla: el esquema de intersección de antes (vía que
+          llega recta cerca del empalme).
+    2.  Selecciona el EJE de la vía principal (en Empalme: el eje de
+        la vía que se modula) y confirma con Enter.
+    3.  BORDES de esa vía (las líneas en el mismo sentido del eje) y
+        sus juntas longitudinales internas, si las hay. Si
+        seleccionas dos líneas o más, mandan esas; con Enter los
+        bordes se detectan del contorno. Seleccionarlos es lo más
+        seguro, sobre todo en cruces esviados.
+    4.  Líneas LONGITUDINALES de la vía secundaria: bordes y eje (al
+        menos los dos bordes). En Cruz, las de ambos brazos. No se
+        pide en Empalme.
+    5.  CONTORNO de la intersección: frentes, bordes y curvas. Pueden
+        ser entidades separadas en cualquier orden o una sola
+        polilínea cerrada. RECOMENDADO: dibuja los frentes un poco MÁS
+        ALLÁ del final de los radios (unos metros sobre cada vía). El
+        comando pone la junta de expansión al final de los radios en
+        cada entrada y modula solo hasta ella; lo que sobra del
+        contorno es del tramo. Si el frente queda antes del final de
+        un radio, la junta de expansión va en el frente.
+    6.  Abscisa del inicio del eje, nombre de la intersección y
+        longitud nominal de losa (m).
+    7.  En T y Cruz, además: longitud de losa de la vía SECUNDARIA y
+        su abscisa en el eje de la principal.
+    8.  Flecha máxima y número inicial de losa.
+
+    Losas de la boca (zona de la vía secundaria): se subdividen con
+    la longitud de losa de la secundaria, y su L/A, sus lados y sus
+    abscisas se calculan en el sentido de la secundaria. Las abscisas
+    se miden desde el eje de la principal hacia afuera, en cada brazo.
+
+    Al final muestra las losas regulares, irregulares y a revisar,
+    las fusiones hechas, las losas de esquina, las juntas en T que se
+    continuaron o ajustaron (y si quedó alguna), el área del contorno,
+    el área modulada y el porcentaje de cobertura. La cobertura puede
+    pasar un poco del 100% en curvas de esquina: las cuerdas que
+    reemplazan al arco pasan por la zona verde.
+
+    Lado de cada losa (para la cartera):
+        PRINC_TRAS / PRINC_DEL   carriles de la principal en T
+        CARRIL_1, CARRIL_2...    carriles de la principal (Cruz,
+                                 Empalme o T con más carriles)
+        CARRILES                 losa fusionada entre carriles
+        BOCA                     brazo de la secundaria en T (con
+                                 sus esquinas)
+        BOCA_IZQ / BOCA_DER      brazos de la secundaria en Cruz
+        ALETA_IZQ / ALETA_DER    esquinas de un Empalme
+    Las losas de boca y aleta quedan descritas como TRANSICION; las
+    de la principal, como CARRIL. Las esquinas siempre son
+    IRREGULARES (requieren refuerzo).
+
+*   Empalme por tramo:
+    Para accesos que llegan a una vía existente con curvas de
+    ampliación de radio grande (tratarlos como T da losas malas) y
+    vías que llegan en curva. Se modula en dos partes:
+    - Junto a la vía existente, una FRANJA que la continúa: sus
+      juntas transversales se PROLONGAN desde las esquinas de las
+      losas existentes sobre el borde, en la dirección de su último
+      tramo; sus filas van paralelas al borde existente, cada una
+      del ancho que da L/A cercana a 1.15 con el largo de sus losas
+      (las juntas se abren hacia afuera, así que las filas se
+      ensanchan un poco), sin pasar el ancho máximo. La primera
+      fila va exactamente por los vértices del borde existente. Sin
+      losas existentes, las juntas salen perpendiculares al borde
+      cada ~L.
+    - La vía que llega, como un TRAMO (igual que MODULAPAV con
+      juntas óptimas): juntas perpendiculares a su eje aunque sea
+      curvo, filas entre sus bordes y juntas, y las curvas de
+      ampliación como ensanches divididos en filas del mismo paso.
+      Llega hasta el límite exterior de la franja.
+    El comando prueba franjas de 2 a 7 filas (y sin franja) y se
+    queda con la de menos losas irregulares. El límite entre las
+    dos partes se dibuja como junta de expansión; las dos partes
+    comparten sus vértices en él y las piezas chicas se unen a una
+    vecina.
+    Qué pide, además de lo común:
+    - Paso 2: los DOS BORDES de la vía que llega, dibujados CON sus
+      curvas de ampliación (cada borde sigue por la curva hasta la
+      vía existente), y sus juntas longitudinales internas.
+    - Paso 5 (recomendado): las LOSAS de la vía EXISTENTE junto al
+      empalme (polilíneas cerradas; de IngTools o de otro programa).
+      Sus ESQUINAS sobre el borde (los vértices que comparten dos
+      losas vecinas: donde llegan sus juntas) son el arranque de las
+      juntas del empalme; los puntos intermedios de sus lados curvos
+      solo se comparten, no generan juntas. Si alguna junta del
+      empalme llega entre dos vértices existentes, ese punto se
+      agrega a la losa existente (su forma no cambia).
+    - Longitud MÁXIMA de losa (la mínima es el 75 %) y ancho MÁXIMO.
+    El resumen dice cuántas filas tiene la franja y, con losas
+    existentes, cuántas esquinas se compartieron. Si los carriles de
+    la vía que llega se abren un poco en la curva (por ejemplo a 4
+    m), un ancho máximo menor que eso los parte en dos filas
+    angostas: use un ancho máximo algo mayor que el carril.
+    Se modula todo el contorno: si solo quieres la zona del empalme,
+    dibuja el contorno hasta un poco después de las aletas y modula
+    el resto de la vía con MODULAPAV (Abscisas) desde el frente.
+    Si los bordes no siguen las curvas de ampliación, el método no
+    cubre el contorno: el comando usa la grilla y lo avisa.
+
+    Consideraciones:
+    - Los ejes y líneas en la zona de la intersección se asumen
+      rectos (en T, Cruz y Empalme por grilla). El ángulo entre vías
+      debe ser mayor a 30 grados.
+    - Si no se detectan los bordes de la vía principal, el comando
+      se detiene: selecciónalos como juntas en el paso 3.
+    - Si una grilla pasa de 3000 celdas, el comando se detiene:
+      revisa la longitud de losa.
+
+
+Numeración
+----------
+El número inicial propuesto es el siguiente libre del dibujo: si la
+última losa es la 20, propone 21. Si el rango elegido repite números
+existentes, el comando avisa antes de dibujar y pregunta si continuar.
+
+
+Aproximación de curvas (flecha máxima)
+--------------------------------------
+Las losas se dibujan solo con rectas. Donde el borde es curvo se
+reemplaza por cuerdas. La flecha es la separación máxima permitida
+entre cada cuerda y la curva real. Los extremos de las juntas quedan
+exactamente sobre la curva.
+
+  Flecha      Cuerda máxima aprox. en R = 8 m
+  0.01 m      0.80 m
+  0.02 m      1.13 m   (valor por defecto)
+  0.05 m      1.79 m
+  &gt;= 0.10 m   una sola recta por losa (en la mayoría de los casos)
+
+
+Resultados en el Dibujo
+-----------------------
+  Capa                 Color     Contenido
+  LOSAS_REGULARES      Verde     Losa con 1.00 &lt;= L/A &lt;= 1.30
+  LOSAS_IRREGULARES    Rojo      Losa recortada o fuera del rango de
+                                 L/A (requiere refuerzo)
+  LOSAS_REVISAR        Magenta   Losa muy pequeña que no se pudo
+                                 fusionar (solo intersecciones)
+  LOSAS_JUNTA_EXPANSION Amarillo Juntas de expansión de las
+                                 intersecciones (solo líneas)
+  LOSAS_NUMEROS        Blanco    Numeración
+
+El COLOR DEL NÚMERO indica la descripción: PorCapa (blanco) = carril
+o transición, naranja = carril con sobreancho, magenta = sobreancho,
+azul = berma.
+
+La L/A se evalúa redondeada a 2 decimales, el mismo valor que sale en
+la cartera.
+
+
+Recomendaciones de Modulación (Guías de Diseño)
+-----------------------------------------------
+Resumen de las recomendaciones de las guías consultadas y cómo las
+aplica IngTools. Fuentes: INVIAS (esquema de juntas en intersecciones,
+&quot;SI / NO RECOMENDABLE&quot;), ACPA (American Concrete Pavement Association:
+método de 10 pasos para intersecciones e IS061, juntas en calles) e
+ICPA (Instituto del Cemento Portland Argentino: diseño de juntas en
+intersecciones). Verifique siempre la norma que rige su proyecto.
+
+  Relación largo/ancho
+      INVIAS: 1.00 a 1.25. ICPA: menor que 1.25 recomendado, nunca
+      más de 1.5. ACPA: largo no mayor que 1.25 a 1.5 veces el ancho.
+      IngTools: losa regular con 1.00 &lt;= L/A &lt;= 1.30 (quien
+      administra IngTools puede ajustar ese rango).
+  Largo máximo (separación de juntas transversales)
+      ACPA: 24 veces el espesor sobre subbase granular, 21 veces
+      sobre subbase estabilizada o pavimento existente, y no más de
+      4.5 m. Ejemplo: losa de 0.18 m sobre granular: 24 x 0.18 =
+      4.32 m. Úselo como longitud MÁXIMA en MODULAPAV
+      (dimensiones manuales). El resumen avisa si alguna losa pasa
+      de 4.50 m (DIM_MAX).
+  Ancho de losa
+      ACPA e ICPA: no más de 4.5 m (en calles, 3.0 a 3.8 m). Mínimo
+      0.6 m (ACPA; el ICPA admite 0.3 m). IngTools: ancho máximo a
+      su elección, ninguna losa por debajo de 0.60 m (DIM_MIN) y
+      aviso de las mayores de 4.50 m.
+  Ángulos
+      Evitar ángulos de menos de 60° entre juntas o con el borde; lo
+      ideal es cerca de 90°. En las curvas, &quot;quebrar&quot; la junta para
+      que llegue perpendicular. IngTools: una junta que llegaría a
+      la curva en menos de 60° (ANG_CURVA) se quiebra y sigue radial;
+      el resumen avisa de esquinas de menos de 40° (ANG_AGUDO). La
+      junta radial de cada esquina del esquema INVIAS forma losas en
+      tajada con 45°, que las guías aceptan.
+  Formas
+      Losas casi cuadradas o en tajada (junto a las curvas). Evitar
+      esquinas interiores (losas en L), triángulos y losas muy
+      alargadas. IngTools: une los triángulos y las piezas de esquina
+      chicas a su vecina (o los reparte entre varias prolongando las
+      juntas), sin esquinas interiores de más de 225°
+      (ANG_INTERIOR_MAX); si ninguna unión sirve, la pieza queda para
+      revisar.
+  Juntas en T
+      Evitarlas: las juntas deben ser continuas. IngTools: sin juntas
+      en T (se continúan, se ajustan o se avisa).
+  Juntas de expansión o aislamiento
+      INVIAS: al final de los radios en las entradas. ACPA: juntas de
+      aislamiento en intersecciones en T y asimétricas. IngTools: en
+      todas las entradas de MODULACRUCE.
+  Cambios de ancho
+      Junta transversal donde cambia el ancho de la vía (ACPA, paso
+      5). IngTools: la modulación óptima pone juntas donde conviene
+      y MODULACRUCE donde empieza y termina cada curva.
+  Estructuras fijas (sumideros, cámaras)
+      Si una junta pasa a menos de 1.5 m, llevarla hasta la
+      estructura y aislarla (ACPA, ICPA). No es automático: ajústelo
+      con DIVIDELOSA.
+  Losas fuera de rango
+      Las losas con esbeltez mayor de 1.5 llevan armadura distribuida
+      (ICPA): son las que quedan en la capa LOSAS_IRREGULARES.
+
+
+======================================================================
+                     PAVIMENTOS: LOSAS Y CARTERA
+======================================================================</pre>
+<span id="DIVIDELOSA"></span><span id="DVL"></span><h2>32. Comando: DIVIDELOSA o DVL (Dividir Losas)</h2><pre>    1.  Selecciona una o varias losas y confirma con Enter.
+    2.  Tipo de corte (el mismo para todas las seleccionadas):
+        - Puntos (opción por defecto): la línea de corte.
+          * Dos puntos y Enter: recta de largo ilimitado (corta toda
+            losa que atraviese, aunque los puntos queden dentro).
+          * Tres o más puntos y Enter: polilínea de corte; puede ir
+            quebrada y pasar por varias losas. Cada tramo que entra
+            por un lado de una losa y sale por otro la divide (un
+            trazo en zigzag puede dar 3 o más partes).
+          * Opción Existente: elige una polilínea o línea ya dibujada
+            (los arcos se siguen con cuerdas de flecha máxima 5 mm).
+          Con polilínea o Existente, el trazo corta solo por donde
+          pasa: si termina dentro de una losa, esa parte no se corta.
+        - Transversal: parte el largo en N partes iguales.
+        - Longitudinal: parte el ancho en N partes iguales.
+        Con varias losas, la línea de corte divide todas las que
+        atraviesa (las demás quedan igual y se avisa), y Transversal /
+        Longitudinal dividen cada losa según su propia dirección.
+    3.  Numeración:
+        - Insertar: las partes toman N, N+1... y las losas
+          posteriores del dibujo se corren (ej. dividir la 15: quedan
+          15 y 16, y la antigua 16 pasa a ser 17).
+        - Final: la primera parte conserva el número y las demás
+          toman los siguientes números libres.
+
+    Con Insertar y varias losas, la numeración se corre una vez por
+    cada losa dividida, de la menor a la mayor, y queda consecutiva.
+    Las partes conservan nombre, tipo y lado. Sus medidas, abscisas y
+    estado se recalculan. Con la recta de dos puntos, si la losa
+    quedara en más de dos partes el comando lo avisa y no hace nada.</pre>
+<span id="UNIRLOSA"></span><span id="UNL"></span><h2>33. Comando: UNIRLOSA o UNL (Unir Losas)</h2><pre>    Selecciona las losas a unir. Las que se tocan por un lado forman
+    un grupo, y cada grupo se une por separado: por ejemplo, dos
+    parejas de losas que no se tocan entre sí dan dos losas (si las
+    cuatro se tocan, dan una sola). Cada losa unida conserva el
+    número MENOR de su grupo y los datos de esa losa; las siguientes
+    se corren para cerrar los huecos. Se recalculan
+    medidas, abscisas y clasificación. Los vértices que coinciden con
+    losas vecinas se conservan, para que sigan encajando.
+
+    Una losa seleccionada que no toca por un lado a ninguna otra queda
+    igual (se avisa). Tocarse solo en una esquina no cuenta. Un grupo
+    que encerraría un hueco no se une.</pre>
+<span id="AGREGALOSA"></span><span id="AGL"></span><h2>34. Comando: AGREGALOSA o AGL (Losas Dibujadas a Mano)</h2><pre>    1.  Dibuja la losa como polilínea CERRADA (PLINE, opción Cerrar).
+    2.  Ejecuta AGREGALOSA y selecciona una o varias polilíneas.
+    3.  Selecciona una losa vecina de referencia: de ella se toman el
+        nombre, el tipo, el lado y las abscisas. Con Enter puedes
+        ingresar esos datos a mano: nombre, dirección del eje con dos
+        puntos y abscisa del primer punto.
+    4.  Confirma el lado y la descripción (por defecto la de la losa
+        de referencia, o CARRIL).
+    5.  Confirma el número. Si ya existe, el programa ofrece correr
+        los posteriores.</pre>
+<span id="ACTUALIZALOSA"></span><span id="ACL"></span><h2>35. Comando: ACTUALIZALOSA o ACL (Losas Editadas)</h2><pre>    Si modificas una losa (pinzamientos, STRETCH, mover vértices), no
+    hace falta hacer nada: EXPORTALOSAS detecta que cambió y
+    recalcula sus datos.
+
+    ACTUALIZALOSA es opcional. Sirve para:
+    - Reclasificar la losa según su nueva L/A (cambia la capa).
+    - Reubicar el número en el centro de la losa.
+    - Guardar las medidas nuevas en la losa.
+
+    Selecciona las losas, o presiona Enter para tomar todas las
+    editadas del dibujo.</pre>
+<span id="ELIMINALOSA"></span><span id="ELL"></span><span id="RENUMERALOSAS"></span><span id="RNL"></span><h2>36. Comandos: ELIMINALOSA (ELL) y RENUMERALOSAS (RNL)</h2><pre>    Para borrar losas usa ELIMINALOSA, no ERASE: borra la losa y su
+    número, y ofrece correr las posteriores (si eliminas la 15, la 16
+    pasa a ser la 15, etc.).
+
+    RENUMERALOSAS deja toda la numeración consecutiva, sin huecos ni
+    repetidos. Úsalo si borraste losas con ERASE: detecta los números
+    que quedaron sueltos y ofrece eliminarlos. Pide desde qué número
+    renumerar (por defecto 1) y muestra cuántas losas cambiarán antes
+    de hacerlo.</pre>
+<span id="DESCRIBELOSA"></span><span id="DSL"></span><h2>37. Comando: DESCRIBELOSA o DSL (Descripción)</h2><pre>    Selecciona una o varias losas (clic, ventana o captura; también
+    sirven sus números, o seleccionarlas antes de escribir el
+    comando) y elige la descripción:
+        Carril       CARRIL
+        Sobreancho   SOBREANCHO
+        Ambos        CARRIL CON SOBREANCHO (sobreancho integrado)
+        Berma        BERMA
+        Transicion   TRANSICION
+        Otra         texto libre
+    Con varias losas, el comando dice cuántas hay de cada
+    descripción y propone la más repetida; la nueva se aplica a
+    todas. El color del número cambia según la descripción y el
+    resumen da los números de las losas cambiadas.</pre>
+<span id="EXPORTALOSAS"></span><span id="EXL"></span><h2>38. Comando: EXPORTALOSAS o EXL (Cartera de Losas)</h2><pre>*   ¿Cómo se usa?
+    1.  Escribe EXPORTALOSAS. Aparece una ventana con todos los
+        tramos e intersecciones modulados en el dibujo, con su tipo,
+        cantidad de losas y rango de numeración.
+    2.  Selecciona uno o varios nombres (Ctrl / Mayús), o usa
+        &quot;Todos&quot;. Por defecto vienen todos seleccionados.
+    3.  En &quot;Coordenadas de los vértices&quot;, marca si quieres la columna
+        de coordenadas y su formato: Norte / Este o X / Y.
+    4.  Elige dónde guardar. Se genera un solo CSV, ordenado por
+        número de losa.
+
+*   Notas:
+    - El número de cada losa se toma del rótulo actual y el área de
+      la polilínea actual. Si renumeras o editas una losa, la
+      cartera lo refleja.
+    - El ESTADO (REGULAR / IRREGULAR / REVISAR) se toma de la capa en
+      la que esté cada losa al exportar. Para reclasificar una losa
+      basta con cambiarla de capa.
+    - Las losas editadas se recalculan automáticamente (lados,
+      promedios, L/A, área y abscisas).
+    - El resumen final muestra los totales por nombre y por
+      descripción, e indica las losas editadas, las que siguen en
+      LOSAS_REVISAR y los números repetidos.
+    - El CSV usa los separadores de columna y de decimales de la
+      configuración regional de Windows, para que abra bien en Excel
+      con doble clic. Se guarda en UTF-8, así que las tildes y la Ñ
+      se ven bien en Excel.
+
+Columnas del CSV:
+  ID, ALINEACION, LADO, ABSCISA_INI, ABSCISA_FIN, DESCRIPCION,
+  COORDENADAS (si se marca en el diálogo), TRA_INI, LONG_INT, TRA_FIN,
+  LONG_EXT, LONG_PROM, ANCHO_PROM, REL_L_A, AREA_M2, ESTADO_INVIAS
+
+  TRA_INI     Lado transversal en la junta inicial (ancho al inicio).
+  TRA_FIN     Lado transversal en la junta final (ancho al final).
+  LONG_INT    Lado longitudinal interior (hacia el eje).
+  LONG_EXT    Lado longitudinal exterior (hacia el borde). En curva
+              LONG_INT y LONG_EXT difieren; en tangente son iguales.
+  LONG_PROM   Promedio de LONG_INT y LONG_EXT (largo de la losa).
+  ANCHO_PROM  Promedio de TRA_INI y TRA_FIN (ancho de la losa).
+  REL_L_A     LONG_PROM / ANCHO_PROM.
+  COORDENADAS Todos los vértices en una celda, separados por &quot; / &quot;
+              (N:Norte E:Este, o X Y), en sentido horario desde la
+              esquina de menor abscisa del lado izquierdo.
+
+
+Flujo de Trabajo Recomendado
+----------------------------
+Topografía:
+1.  Importar Puntos: comienza con los puntos COGO importados.
+2.  Organizar (GPG): clasifica los puntos en grupos.
+3.  Dibujar (BKL): dibuja las líneas de quiebre principales.
+4.  Refinar (AJBKL): ancla todas las líneas a los puntos.
+    Si las líneas se cruzan, usa ADDVERT &gt; Intersecciones.
+5.  Crear Superficie con las líneas de quiebre verificadas.
+
+Pavimentos:
+1.  Modula las intersecciones con MODULACRUCE, con el contorno un poco
+    más largo que los radios. Anota las abscisas de las juntas de
+    expansión que da el resumen.
+2.  Modula cada tramo con MODULAPAV (Extensión Abscisas). En el
+    inicio y el fin del tramo usa esas abscisas (opción Abscisa), o
+    engancha con osnap &quot;Intersección&quot; el punto donde la junta de
+    expansión corta el eje. Así el tramo y la intersección quedan
+    separados por la junta de expansión, sin huecos ni traslapos.
+3.  Corrige con DIVIDELOSA, AGREGALOSA, ELIMINALOSA, RENUMERALOSAS.
+4.  Ejecuta EXPORTALOSAS y selecciona todos los nombres del proyecto.
+
+Cada ejecución de un comando se deshace en un solo paso con U.
+
+
+Solución de Problemas
+---------------------
+  &quot;[IngTools] ... requiere licencia&quot;
+      El equipo no tiene una licencia válida para ese comando. El
+      mensaje dice el motivo y el código del equipo; ver
+      ITOOLSLICENCIA. Si es &quot;otro equipo&quot;, la clave se emitió para
+      un código distinto (o se reinstaló Windows): pide una nueva.
+
+  &quot;La fecha del equipo es anterior a la del último uso&quot;
+      El reloj de Windows está atrasado. Corrige la fecha y la hora
+      (sincronización automática) y repite el comando.
+
+  &quot;Falta verificar la licencia por internet&quot; o &quot;hace N días que no
+  se puede verificar&quot;
+      Conecta el equipo a internet y repite el comando: el plugin
+      verifica en ese momento. Si hay conexión y sigue igual,
+      ITOOLSESTADO dice el motivo (por ejemplo, un proxy o firewall
+      que bloquea drive.google.com); envíalo a quien te entregó
+      IngTools.
+
+  &quot;Esta licencia (Id ...) ya venció o fue revocada en este equipo&quot;
+      Esa clave ya no se puede usar en este equipo. Pide una
+      renovación a quien te entregó IngTools.
+
+  TRANSFCOORD reporta como fallidos objetos de accesos directos
+      Las referencias a datos (alineaciones, perfiles o superficies
+      de otro dibujo) no se pueden mover. Transforma el dibujo fuente
+      y luego sincroniza los accesos directos.
+
+  La pestaña IngTools no aparece o los comandos no existen
+      Cierra Civil 3D, vuelve a ejecutar Instalar_IngTools.bat y
+      abre Civil 3D (si sale un aviso de seguridad, elige &quot;Cargar
+      siempre&quot;). Si sigue igual, haz doble clic en
+      Ver_Registro_IngTools.bat: abre el registro de carga del
+      plugin o dice que no existe. Envía ese resultado a quien te
+      entregó IngTools.
+
+  MODULAPAV: &quot;Las líneas no cortan las juntas transversales&quot;
+      Los bordes no llegan al tramo elegido. Revisar que eje y bordes
+      cubran el tramo (se prolongan como máximo 5 m).
+
+  MODULACRUCE: el contorno no cierra
+      Las entidades no se tocan en sus extremos. Unirlas, o crear una
+      polilínea cerrada con BOUNDARY y seleccionar solo esa.
+
+  Si un comando muestra un mensaje que empieza con &quot;Error:&quot;, copia el
+  texto completo para diagnosticarlo.
+
+
+======================================================================
+¡Esperamos que estas herramientas te sean de gran utilidad!
+======================================================================</pre>
+</body></html>
